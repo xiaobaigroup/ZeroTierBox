@@ -1,6 +1,20 @@
 {
   "app": {
-    "signingConfigs": [],
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "C:\\Users\\Administrator\\.ohos\\config\\default_ZeroTier_n34nbsIpTB8I_NSTTLndbRCvUDk1psX46s4klM8p8NA=.cer",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001B56DE6FCACD2FE504AF432899116CF929237919439CE69AA47B46ADDA65C13D9E9B064507D6474E",
+          "profile": "C:\\Users\\Administrator\\.ohos\\config\\default_ZeroTier_n34nbsIpTB8I_NSTTLndbRCvUDk1psX46s4klM8p8NA=.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "C:\\Users\\Administrator\\.ohos\\config\\default_ZeroTier_n34nbsIpTB8I_NSTTLndbRCvUDk1psX46s4klM8p8NA=.p12",
+          "storePassword": "0000001B30A8B6F80BD160CB400D152B6BF442D944A60CCB2CDD60978C1CDC99854BBC2640344F9F4A1C99"
+        }
+      }
+    ],
     "products": [
       {
         "name": "default",

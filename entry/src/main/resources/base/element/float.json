@@ -1,8 +1,28 @@
 {
   "float": [
     {
-      "name": "page_text_font_size",
-      "value": "50fp"
+      "name": "font_secondary_size",
+      "value": "15"
+    },
+    {
+      "name": "font_primary_size",
+      "value": "20"
+    },
+    {
+      "name": "nothing_font_primary_size",
+      "value": "22"
+    },
+    {
+      "name": "home_title_font_size",
+      "value": "30"
+    },
+    {
+      "name": "button_icons_font_size",
+      "value": "24"
+    },
+    {
+      "name": "button_size",
+      "value": "40"
     }
   ]
 }

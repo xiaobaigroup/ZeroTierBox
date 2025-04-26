@@ -10,7 +10,23 @@
     },
     {
       "name": "EntryAbility_label",
-      "value": "label"
+      "value": "ZeroTier"
+    },
+    {
+      "name": "nothing_primary",
+      "value": "您还没有"
+    },
+    {
+      "name": "nothing_secondary",
+      "value": "点击右上角的“+”以添加"
+    },
+    {
+      "name": "network",
+      "value": "网络"
+    },
+    {
+      "name": "start",
+      "value": "开启代理"
     }
   ]
 }

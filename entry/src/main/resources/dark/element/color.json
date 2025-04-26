@@ -2,7 +2,88 @@
   "color": [
     {
       "name": "start_window_background",
-      "value": "#000000"
+      "value": "#FF000000"
+    },
+    {
+      "name": "settings_container_background",
+      "value": "#1A1A1A"
+    },
+    {
+      "name": "background",
+      "value": "#FF000000"
+    },
+    {
+      "name": "container_background",
+      "value": "#1A1A1A"
+    },
+    {
+      "name": "settings_icon",
+      "value": "#fff1f3f5"
+    },
+    {
+      "name": "speed_up_icon",
+      "value": "#FFF7980A"
+    },
+    {
+      "name": "speed_down_icon",
+      "value": "#ff759bf5"
+    },
+    {
+      "name": "list_item_background_color",
+      "value": "#1AFFFFFF"
+    },
+    {
+      "name": "divider",
+      "value": "#1AFFFFFF"
+    },
+    {
+      "name": "FavoriteProxyDivider",
+      "value": "#1AFFFFFF"
+    },
+    {
+      "name": "symbol_logo_name_color",
+      "value": "#E6FDFDFD"
+    },
+    {
+      "name": "button_container_background",
+      "value": "#0DFFFFFF"
+    },
+    {
+      "name": "back",
+      "value": "#FF191919"
+    },
+    {
+      "name": "theme_color_main_cat_blue",
+      "value": "#FF4B6992"
+    },
+    {
+      "name": "theme_color_main_yellow",
+      "value": "#E6F7B500"
+    },
+    {
+      "name": "theme_color_main_red",
+      "value": "#E6D41C26"
+    },
+    {
+      "name": "theme_color_main_purple",
+      "value": "#FFAC49F5"
+    },
+    {
+      "name": "theme_color_main_pink",
+      "value": "#E6FB7299"
+    },
+    {
+      "name": "theme_color_main_green",
+      "value": "#E682D41C"
+    },
+    {
+      "name": "shadow",
+      "value": "#1AFFFFFF"
+    },
+    {
+      "name": "home_card_background",
+      "value": "#26FFFFFF"
     }
   ]
 }
+

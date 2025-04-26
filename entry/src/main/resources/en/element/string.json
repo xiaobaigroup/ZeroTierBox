@@ -1,0 +1,32 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "module description"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "label"
+    },
+    {
+      "name": "nothing_primary",
+      "value": "You haven't"
+    },
+    {
+      "name": "nothing_secondary",
+      "value": "Click \"+\" in the upper right corner to add "
+    },
+    {
+      "name": "network",
+      "value": "Network"
+    },
+    {
+      "name": "start",
+      "value": "Start Proxy"
+    }
+  ]
+}
