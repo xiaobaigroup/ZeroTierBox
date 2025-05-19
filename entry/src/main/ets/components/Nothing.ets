@@ -9,6 +9,7 @@ export struct Nothing {
 
   // 页面标题
   @State name: ResourceStr = ''
+  @State isTips: boolean = true
   @StorageLink('uiConfig') uiConfig: UIConfig = new UIConfig()
   // 一级文本色
   @State font_primary: ResourceColor = $r('sys.color.font_primary')
@@ -25,13 +26,15 @@ export struct Nothing {
       .fontColor(this.font_secondary)
       .fontWeight(FontWeight.Medium)
       .textAlign(TextAlign.Center)
-      Text() {
-        Span($r('app.string.nothing_secondary'))
-        Span(this.name)
+      if (this.isTips) {
+        Text() {
+          Span($r('app.string.nothing_secondary'))
+          Span(this.name)
+        }
+        .fontSize($r('app.float.font_secondary_size'))
+        .fontColor(this.font_secondary)
+        .textAlign(TextAlign.Center)
       }
-      .fontSize($r('app.float.font_secondary_size'))
-      .fontColor(this.font_secondary)
-      .textAlign(TextAlign.Center)
     }
     .alignItems(HorizontalAlign.Center)
     .justifyContent(FlexAlign.Center)

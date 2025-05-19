@@ -1,0 +1,9 @@
+{
+  "routerMap": [
+    {
+      "name": "EditNetworkPage",
+      "pageSourceFile": "src/main/ets/view/EditNetwork.ets",
+      "buildFunction": "EditNetworkPageBuilder"
+    }
+  ]
+}

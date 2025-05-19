@@ -1,45 +1,76 @@
+import { Network } from "../common/entities/Network"
 
 @Component
 export struct theListItem {
 
+  @State theId: string = ''
   @State tips: string = ''
-  @Prop index: number = 0
   @State title: string = ''
+  @Prop isOn: boolean = false
   @State subtitle: string = ''
-  @Prop currentCheck: number = 0
+  @State isSkip: boolean = false
+  @State isToggle: boolean = false
+  @State titleColor: ResourceColor = ''
+  @Consume currentRadioNetwork: Network
+  onRadioChange: (isChecked: boolean) => void = () => {}
+  onToggleChange: (isOn: boolean) => void = () => {}
+  onClickCheck: () => void = () => {}
+
 
   build() {
-    Row() {
+    Flex({
+      direction: FlexDirection.Row,
+      justifyContent: FlexAlign.SpaceBetween,
+      alignItems: ItemAlign.Center
+    }) {
       Column() {
         Text(this.title)
+          .fontColor(this.titleColor)
           .fontWeight(FontWeight.Medium)
           .geometryTransition(this.title)
           .fontSize(16)
-        if(this.subtitle) {
+        if(this.subtitle != '') {
           Text(this.subtitle)
             .fontWeight(FontWeight.Normal)
             .fontColor($r('sys.color.font_secondary'))
             .margin({top: 2})
             .fontSize(14)
         }
-      }.layoutWeight(1)
+      }.height(53)
       .alignItems(HorizontalAlign.Start)
-      Blank()
+      .justifyContent(FlexAlign.Center)
+      .hitTestBehavior(HitTestMode.Default)
+      .onClick(() => {
+        console.log(`ListItem #onClick 已点击左边`)
+        this.onClickCheck()
+      })
+
       if (this.tips) {
         Text(this.tips)
           .fontWeight(FontWeight.Normal)
           .fontColor($r('sys.color.font_secondary'))
           .margin({top: 2})
           .fontSize(14)
+      } else if (this.isSkip) {
+        SymbolGlyph($r('sys.symbol.chevron_right'))
+          .fontSize(28)
+          .fontColor([$r('sys.color.font_primary')])
+      } else if (this.isToggle) {
+        Toggle({ type: ToggleType.Switch, isOn: this.isOn })
+          .onChange((isOn: boolean) => {
+            this.onToggleChange(isOn)
+          })
       } else {
-        Checkbox({name: this.index.toString(), group: this.title + this.index})
-          .hitTestBehavior(HitTestMode.None)
-          .select(this.currentCheck === this.index)
+        Radio({value: this.theId, group: 'Network'})
+          .hitTestBehavior(HitTestMode.Block)
+          .checked(this.currentRadioNetwork.id === this.theId)
+          .onChange((isChecked) => {
+            this.onRadioChange(isChecked)
+          })
       }
     }
+    .height(53)
     .width('100%')
-    .borderRadius(20)
-    .constraintSize({minHeight: 53})
     .padding({left: 15, right: 12, top: 6, bottom: 6})
 
   }

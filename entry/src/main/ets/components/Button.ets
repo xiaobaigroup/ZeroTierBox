@@ -1,7 +1,7 @@
 
 
 @Component
-export struct BottonBuilder {
+export struct ButtonBuilder {
   icon_primary: ResourceColor = $r('sys.color.icon_primary')
   icons: Resource = $r('sys.color.icon_primary')
   onCheck: () => void = () => {}

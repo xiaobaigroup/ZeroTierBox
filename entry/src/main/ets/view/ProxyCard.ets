@@ -1,10 +1,10 @@
+import { Network } from "../common/entities/Network"
 import { getColorForLatency } from "../common/utils/GetLatencyColor"
 
 @Component
 export struct ProxyCard {
-  @State name: string = ''
-  @State ip: string = ''
   @State latency: number = 0
+  @Consume currentRadioNetwork: Network
   @Consume('icon_emphasize') icon_emphasize: ResourceColor
 
   build() {
@@ -12,16 +12,18 @@ export struct ProxyCard {
       Row() {
         // 名称-内网IP
         Column() {
-          Text(this.name)
+          Text(this.currentRadioNetwork.name)
+            .maxLines(1)
             .fontSize($r('app.float.home_title_font_size'))
             .fontWeight(FontWeight.Bold)
             .fontColor($r('sys.color.font_primary'))
-            .maxLines(1)
-          Text(this.ip)
+            .textOverflow({ overflow: TextOverflow.Ellipsis})
+          Text(this.currentRadioNetwork.ip)
             .fontSize($r('app.float.font_secondary_size'))
             .fontColor($r('sys.color.font_secondary'))
             .maxLines(1)
-        }.justifyContent(FlexAlign.Center)
+        }.constraintSize({ maxWidth: '70%'})
+        .justifyContent(FlexAlign.Center)
         .alignItems(HorizontalAlign.Start)
         Blank()
         // 速度

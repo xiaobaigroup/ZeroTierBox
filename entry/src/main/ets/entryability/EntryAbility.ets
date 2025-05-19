@@ -44,21 +44,21 @@ export default class EntryAbility extends UIAbility {
     let type = window.AvoidAreaType.TYPE_NAVIGATION_INDICATOR; // 以导航条避让为例
     let avoidArea = windowClass.getWindowAvoidArea(type);
     let bottomRectHeight = avoidArea.bottomRect.height; // 获取到导航条区域的高度
-    AppStorage.setOrCreate('bottomRectHeight', bottomRectHeight);
+    AppStorage.setOrCreate('bottomRectHeight', px2vp(bottomRectHeight));
 
     type = window.AvoidAreaType.TYPE_SYSTEM; // 以状态栏避让为例
     avoidArea = windowClass.getWindowAvoidArea(type);
     let topRectHeight = avoidArea.topRect.height; // 获取状态栏区域高度
-    AppStorage.setOrCreate('topRectHeight', topRectHeight);
+    AppStorage.setOrCreate('topRectHeight', px2vp(topRectHeight));
 
     // 注册监听函数，动态获取避让区域数据
     windowClass.on('avoidAreaChange', (data) => {
       if (data.type === window.AvoidAreaType.TYPE_SYSTEM) {
         let topRectHeight = data.area.topRect.height;
-        AppStorage.setOrCreate('topRectHeight', topRectHeight);
+        AppStorage.setOrCreate('topRectHeight', px2vp(topRectHeight));
       } else if (data.type == window.AvoidAreaType.TYPE_NAVIGATION_INDICATOR) {
         let bottomRectHeight = data.area.bottomRect.height;
-        AppStorage.setOrCreate('bottomRectHeight', bottomRectHeight);
+        AppStorage.setOrCreate('bottomRectHeight', px2vp(bottomRectHeight));
       }
     });
 
