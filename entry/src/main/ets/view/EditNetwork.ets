@@ -147,6 +147,10 @@ export struct EditNetwork {
         }
       }
     })
+    .onBackPressed(() => {
+
+      return true
+    })
   }
 
   deleteCurrent() {

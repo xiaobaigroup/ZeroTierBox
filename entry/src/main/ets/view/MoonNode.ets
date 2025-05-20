@@ -1,4 +1,4 @@
-import { Moon } from "../common/entities/Moon"
+import { Moon, nullMoon } from "../common/entities/Moon"
 import { netNavInfo } from "../common/entities/NavInfo"
 import { theListItem } from "../components/ListItem"
 import TopBuilder from "../components/TopBuilder"
@@ -10,45 +10,18 @@ export struct MoonNode {
     {
       name: '123',
       address: '地址',
-      seed: '55555'
+      seed: '55555',
+      config_area: 'out'
     },
     {
       name: '1253',
       address: '地址',
-      seed: '55555'
-    },
-    {
-      name: '1236',
-      address: '地址',
-      seed: '55555'
-    },
-    {
-      name: '12873',
-      address: '地址',
-      seed: '55555'
-    },
-    {
-    name: '127823',
-    address: '地址',
-    seed: '55555'
-    },
-    {
-    name: '128723',
-    address: '地址',
-    seed: '55555'
-    },
-    {
-    name: '127823',
-    address: '地址',
-    seed: '55555'
-    },
-    {
-    name: '1887223',
-    address: '地址',
-    seed: '55555'
+      seed: '55555',
+      config_area: 'in'
     },
   ]
   @State isNavBar: boolean = true
+  @State currentMoonNode: Moon = nullMoon
   @Consume('moonPageStack') moonPageStack: NavPathStack
   // 应用窗口的高度
   @StorageProp('windowHeight') windowHeight: number = 0
@@ -59,7 +32,7 @@ export struct MoonNode {
         title: 'Moon节点',
         isNavBar: this.isNavBar,
         showBackButton: false,
-        showAddButton: true,
+        showAddButton: !this.isNavBar,
         onAdd: () => {
           this.pushToEdit()
         }
@@ -70,9 +43,16 @@ export struct MoonNode {
             theListItem({
               title: item.name,
               subtitle: item.address,
-              isSkip: true,
-              isRowClick: true,
-              onClickCheck: () => {
+              theId: item.name,
+              theRadioGroup: 'Moon',
+              currentRadio: this.currentMoonNode.name,
+              subtitle1: `配置文件：${item.config_area == 'out' ? '外部文件' : '内部文件'}`,
+              onRadioChange: (isChecked) => {
+                if (isChecked) {
+                  this.currentMoonNode = item
+                }
+              },
+              onLeftClickCheck: () => {
                 this.pushToEdit(item)
               }
             })

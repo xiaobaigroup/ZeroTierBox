@@ -8,12 +8,17 @@ export struct theListItem {
   @State title: string = ''
   @Prop isOn: boolean = false
   @State subtitle: string = ''
+  @State subtitle1: string = ''
+  @State subtitle2: string = ''
+  @State subtitle3: string = ''
+  @State subtitle4: string = ''
   @State isSkip: boolean = false
+  @State currentRadio: string = ''
   @State isToggle: boolean = false
+  @State theRadioGroup: string = ''
   // 是否整行点击
   @State isRowClick: boolean = false
   @State titleColor: ResourceColor = ''
-  @Consume currentRadioNetwork: Network
   onRadioChange: (isChecked: boolean) => void = () => {}
   onToggleChange: (isOn: boolean) => void = () => {}
   onLeftClickCheck: () => void = () => {}
@@ -33,15 +38,17 @@ export struct theListItem {
           .geometryTransition(this.title)
           .hitTestBehavior(HitTestMode.None)
           .fontSize(16)
-        if(this.subtitle != '') {
-          Text(this.subtitle)
-            .fontWeight(FontWeight.Normal)
-            .hitTestBehavior(HitTestMode.None)
-            .fontColor($r('sys.color.font_secondary'))
-            .margin({top: 2})
-            .fontSize(14)
-        }
-      }.height(53)
+        Text(this.subtitle)
+          .theText()
+        Text(this.subtitle1)
+          .theText()
+        Text(this.subtitle2)
+          .theText()
+        Text(this.subtitle3)
+          .theText()
+        Text(this.subtitle4)
+          .theText()
+      }
       .layoutWeight(1)
       .alignItems(HorizontalAlign.Start)
       .justifyContent(FlexAlign.Center)
@@ -67,21 +74,30 @@ export struct theListItem {
           .onChange((isOn: boolean) => {
             this.onToggleChange(isOn)
           })
-      } else {
-        Radio({value: this.theId, group: 'Network'})
+      } else if (this.theId) {
+        Radio({value: this.theId, group: this.theRadioGroup})
           .hitTestBehavior(HitTestMode.Block)
-          .checked(this.currentRadioNetwork.id === this.theId)
+          .checked(this.currentRadio === this.theId)
           .onChange((isChecked) => {
             this.onRadioChange(isChecked)
           })
       }
     }
-    .height(53)
     .width('100%')
+    .constraintSize({minHeight: 53})
     .padding({left: 15, right: 12, top: 6, bottom: 6})
     .onClick(() => {
       // 整行点击，需配合isRowClick使用
       this.onClickCheck()
     })
   }
+}
+
+@Extend(Text)
+function theText() {
+  .fontWeight(FontWeight.Normal)
+  .hitTestBehavior(HitTestMode.None)
+  .fontColor($r('sys.color.font_secondary'))
+  .margin({top: 2})
+  .fontSize(14)
 }

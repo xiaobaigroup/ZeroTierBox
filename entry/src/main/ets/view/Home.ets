@@ -12,6 +12,9 @@ import { HomePageMoreMenuData } from "../common/model/HomeMoreMenu";
 import { HomePageMoreMenu } from "../common/entities/HomePageMoreMenu";
 import { SymbolGlyphModifier } from "@kit.ArkUI";
 import { MoonNode } from "./MoonNode";
+import { EditMoon } from "./EditMoon";
+import { UIConfig } from "../entryability/AppState";
+import { NodeList } from "./NodeList";
 
 
 @Component
@@ -27,11 +30,12 @@ export struct Home {
   @Consume currentRadioNetwork: Network
   @State showModalPage: boolean = false
   @State isShowNetPage: boolean = false
+  @State isShowNodePage: boolean = false
   @State isShowMoonPage: boolean = false
   @Consume isEnableIndexForegroundBlur: boolean
-  @State currentViewContent: 'moon' | 'net' = 'net'
   @Consume('netPageStack') netPageStack: NavPathStack
   @Consume('moonPageStack') moonPageStack: NavPathStack
+  @StorageLink('uiConfig') uiConfig: UIConfig = new UIConfig()
   // 应用窗口的宽度
   @StorageProp('windowWidth') windowWidth: number = 0
   // 应用窗口的高度
@@ -55,8 +59,13 @@ export struct Home {
         ButtonBuilder({
           icons: $r('sys.symbol.plus'),
           onCheck: () => {
-            this.isNewNet = true
-            this.showModalPage = true
+            if (this.uiConfig.currentViewContent == 'net') {
+              this.isNewNet = true
+              this.showModalPage = true
+            } else if (this.uiConfig.currentViewContent == 'moon') {
+              this.isNewMoon = true
+              this.showModalPage = true
+            }
           }
         })
         Column() {
@@ -100,6 +109,8 @@ export struct Home {
                           title: item.name,
                           subtitle: `网络ID：${item.id}`,
                           theId: item.id,
+                          theRadioGroup: 'Network',
+                          currentRadio: this.currentRadioNetwork.id,
                           onRadioChange: (isChecked) => {
                             console.log(`Home #ListItem#onCheckChange 已变化：${isChecked}`)
                             if (isChecked) {
@@ -111,9 +122,10 @@ export struct Home {
                           },
                           onLeftClickCheck: () => {
                             this.currentViewNetwork = item
-                            this.currentViewContent = 'net'
                             if (this.currentBp == 'xs' || this.currentBp == 'sm') {
                               this.isNewNet = false
+                              this.isShowNodePage = false
+                              this.isShowMoonPage = false
                               this.isShowNetPage = true
                               this.showModalPage = true
                             }
@@ -145,14 +157,17 @@ export struct Home {
                 span: { xs: 0,  sm: 0, md: 4, lg: 4 },
               })
               {
-                if (this.currentViewContent == 'net') {
+                if (this.uiConfig.currentViewContent == 'net') {
                   // 网络详情
                   NetworkDetail({
                     networkDetail: ConvertInfo(this.currentViewNetwork)
                   })
-                } else {
+                } else if (this.uiConfig.currentViewContent == 'moon') {
                   // Moon节点
                   MoonNode()
+                } else if (this.uiConfig.currentViewContent == 'node') {
+                  // 节点列表
+                  NodeList()
                 }
               }
             }
@@ -179,7 +194,9 @@ export struct Home {
       onWillDismiss: (dismiss) => {
         this.showModalPage = false
         this.isNewNet = false
+        this.isNewMoon = false
         this.isShowNetPage = false
+        this.isShowNodePage = false
         this.isShowMoonPage = false
         this.netPageStack.clear()
         this.moonPageStack.clear()
@@ -200,20 +217,32 @@ export struct Home {
       ForEach(HomePageMoreMenuData(), (item: HomePageMoreMenu, index: number) => {
         MenuItem({
           symbolStartIcon: new SymbolGlyphModifier(item.icon),
-          content: item.title
+          content: item.title,
+          symbolEndIcon: this.uiConfig.currentViewContent == item.name ? new SymbolGlyphModifier($r('sys.symbol.checkmark')) : undefined ,
         })
           .onClick(() => {
-            if (index == 2) {
+            if (index == 3) {
               // 设置
               this.showModalPage = true
-            } else if (index == 1) {
+            } else if (index == 2) {
               // Moon
-              this.currentViewContent = item.name as 'net' | 'moon'
+              this.uiConfig.currentViewContent = 'moon'
               if (this.currentBp == 'xs' || this.currentBp == 'sm') {
                 this.isShowMoonPage = true
                 this.showModalPage = true
               }
-              console.log(`MoreMenu 当前显示内容：${this.currentViewContent}`)
+              console.log(`MoreMenu 当前显示内容：${this.uiConfig.currentViewContent}`)
+            } else if (index == 1) {
+              // 网络信息
+              this.uiConfig.currentViewContent = 'net'
+              console.log(`MoreMenu 当前显示内容：${this.uiConfig.currentViewContent}`)
+            } else {
+              this.uiConfig.currentViewContent = 'node'
+              // 节点列表
+              if (this.currentBp == 'xs' || this.currentBp == 'sm') {
+                this.isShowNodePage = true
+                this.showModalPage = true
+              }
             }
           })
       })
@@ -228,6 +257,12 @@ export struct Home {
         EditNetwork()
       }.width('100%')
       .padding({ left: 16, right: 16})
+    } else if (this.isNewMoon) {
+      // 添加Moon节点
+      Column() {
+        EditMoon()
+      }.width('100%')
+      .padding({ left: 16, right: 16})
     } else if (this.isShowNetPage) {
       // 网络信息
       NetworkDetail({
@@ -237,6 +272,11 @@ export struct Home {
     } else if (this.isShowMoonPage) {
       // Moon节点
       MoonNode({
+        isNavBar: false
+      })
+    } else if (this.isShowNodePage) {
+      // Node列表
+      NodeList({
         isNavBar: false
       })
     } else {
