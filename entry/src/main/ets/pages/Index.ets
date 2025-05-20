@@ -5,6 +5,7 @@ import { Home } from '../view/Home'
 @Entry
 @Component
 struct Index {
+  // 测试数据，后续置空
   @Provide NetworkData: Network[]  = [
     {
       name: '0Xiaobai_Network1',
@@ -76,6 +77,8 @@ struct Index {
     }
 
   ]
+  @Provide isNewNet: boolean = false
+  @Provide isNewMoon: boolean = false
   @Provide currentBp: string = 'unknown'
   @Provide currentViewNetwork: Network = nullNetwork
   @Provide currentRadioNetwork: Network = nullNetwork
@@ -88,6 +91,8 @@ struct Index {
   @StorageProp('bottomRectHeight') bottomRectHeight: number = 0
   // 网络信息路由
   @Provide('netPageStack') netPageStack: NavPathStack = new NavPathStack()
+  // Moon节点路由
+  @Provide('moonPageStack') moonPageStack: NavPathStack = new NavPathStack()
   // 主题色
   @Provide('icon_emphasize') icon_emphasize: ResourceColor = $r('sys.color.icon_emphasize')
 

@@ -13,7 +13,7 @@ export struct ProxyCard {
         // 名称-内网IP
         Column() {
           Text(this.currentRadioNetwork.name)
-            .maxLines(1)
+            .maxLines(2)
             .fontSize($r('app.float.home_title_font_size'))
             .fontWeight(FontWeight.Bold)
             .fontColor($r('sys.color.font_primary'))

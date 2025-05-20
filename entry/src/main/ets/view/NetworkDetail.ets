@@ -10,6 +10,8 @@ export struct NetworkDetail {
   @Consume currentViewNetwork: Network
   @Prop networkDetail: NetworkDetails[]
   @Consume('netPageStack') netPageStack: NavPathStack
+  // 应用窗口的高度
+  @StorageProp('windowHeight') windowHeight: number = 0
 
   build() {
     Navigation(this.netPageStack) {
@@ -18,14 +20,12 @@ export struct NetworkDetail {
         isNavBar: this.isNavBar,
         showBackButton: false
       })
-      List() {
-        ListItem() {
+      Scroll() {
+        Column() {
           // 表头
           Text('信息')
             .margin({ bottom: 7})
-        }
-        ForEach(this.networkDetail, (item: NetworkDetails, index: number) => {
-          ListItem() {
+          ForEach(this.networkDetail, (item: NetworkDetails, index: number) => {
             Column() {
               // 列表行
               theListItem({
@@ -43,42 +43,46 @@ export struct NetworkDetail {
               bottomLeft: index == this.networkDetail.length - 1 || index == 1 ? 20 : 0,
               bottomRight: index == this.networkDetail.length - 1 || index == 1 ? 20 : 0
             })
-          }
-        })
+          })
 
-        ListItem() {
-          Text('信息')
+          Text('操作')
             .margin({top: 7, bottom: 7})
-        }
 
-        // 功能行
-        ListItem() {
-          // 编辑
-          theListItem({
-            title: '编辑此网络',
-            isSkip: true,
-          })
-        }.borderRadius(20)
-        .margin({ bottom: 7})
-        .backgroundColor($r('app.color.container_background'))
-        .onClick(() => {
-          const params: netNavInfo = {
-            isNavbar: false,
-            network_info: this.currentViewNetwork
-          }
-          this.netPageStack.pushPathByName('EditNetworkPage', params, false)
-        })
-        ListItem() {
-          // 删除
-          theListItem({
-            title: '删除此网络',
-            isSkip: true,
-            titleColor: Color.Red
-          })
-        }.borderRadius(20)
-        .backgroundColor($r('app.color.container_background'))
-      }
-      .contentEndOffset(110)
+          // 功能行
+          Row() {
+            // 编辑
+            theListItem({
+              title: '编辑此网络',
+              isSkip: true,
+              isRowClick: true,
+              onClickCheck: () => {
+                this.pushToEdit()
+              }
+            })
+          }.borderRadius(20)
+          .margin({ bottom: 7})
+          .backgroundColor($r('app.color.container_background'))
+          Row() {
+            // 删除
+            theListItem({
+              title: '删除此网络',
+              isSkip: true,
+              titleColor: Color.Red,
+              isRowClick: true,
+              onClickCheck: () => {
+
+              }
+            })
+          }.borderRadius(20)
+          .backgroundColor($r('app.color.container_background'))
+          .hitTestBehavior(HitTestMode.Block)
+
+        }
+        .width('100%')
+        .justifyContent(FlexAlign.Start)
+        .alignItems(HorizontalAlign.Start)
+      }.layoutWeight(1)
+      .align(Alignment.Top)
       .scrollBar(BarState.Off)
     }
     .hideToolBar(true)
@@ -86,6 +90,16 @@ export struct NetworkDetail {
     .mode(NavigationMode.Stack)
     .margin({left: this.isNavBar ? 0 : 16, right: this.isNavBar ? 0 : 16})
   }
+
+  pushToEdit() {
+    const params: netNavInfo = {
+      isNavbar: this.isNavBar,
+      network_info: this.currentViewNetwork
+    }
+    console.log('EditNetwork 编辑网络页将要接收的params：', JSON.stringify(params))
+    this.netPageStack.pushPathByName('EditNetworkPage', params, false)
+  }
+
 }
 
 

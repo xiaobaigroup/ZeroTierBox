@@ -6,6 +6,7 @@ export struct ButtonBuilder {
   icons: Resource = $r('sys.color.icon_primary')
   onCheck: () => void = () => {}
 
+
   build() {
     Button({ type: ButtonType.Circle, stateEffect: true }) {
       SymbolGlyph(this.icons)

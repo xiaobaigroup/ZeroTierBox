@@ -1,7 +1,10 @@
 import { netNavInfo } from "../common/entities/NavInfo"
 import { Network, nullNetwork } from "../common/entities/Network"
+import { ColumnCustomDialog } from "../components/CustomDialog"
 import { theListItem } from "../components/ListItem"
 import TopBuilder from "../components/TopBuilder"
+import { PromptAction } from "@kit.ArkUI"
+import { BusinessError } from "@kit.BasicServicesKit"
 
 
 // 系统路由
@@ -13,28 +16,34 @@ export function EditNetworkPageBuilder(name: string, param: Object) {
 @Component
 export struct EditNetwork {
 
-  @State netID: string = ''
+  @Consume isNewNet: boolean
   @Consume currentBp: string
-  @State isZTOn: boolean = false
   @State isNavBar: boolean = false
-  @State isNewNet: boolean = false
-  @State networkInfo: Network = nullNetwork
-  @State lastNetworkInfo: Network = nullNetwork
+  @State enableSave: boolean = false
+  @Consume isEnableIndexForegroundBlur: boolean
   @Consume('netPageStack') netPageStack: NavPathStack
+  @State @Watch('onInfoChange') networkInfo: Network = nullNetwork
+  @State @Watch('onInfoChange') lastNetworkInfo: Network = nullNetwork
 
   build() {
     NavDestination() {
       TopBuilder({
         title: this.isNewNet ? '加入网络' : '编辑网络',
-        isNavBar: false,
+        isNavBar: this.isNavBar,
+        showBackButton: !this.isNewNet,
         onBack: () => {
           this.netPageStack.pop(false)
+        },
+        showSaveButton: true,
+        enableSave: this.enableSave,
+        onSave: () => {
+
         }
       })
       List({space: 7}) {
         ListItem() { Text('网络ID') }
         ListItem() {
-          TextInput({text: $$this.netID, placeholder: '请输入网络ID'})
+          TextInput({text: $$this.networkInfo.id , placeholder: '请输入网络ID'})
         }
         ListItem() {
           Column() {
@@ -42,9 +51,9 @@ export struct EditNetwork {
               title: '通过ZeroTier路由所有流量',
               subtitle: '需要对网络进行额外配置',
               isToggle: true,
-              isOn: this.isZTOn,
+              isOn: this.networkInfo.enable_route,
               onToggleChange: (isOn) => {
-                this.isZTOn = isOn
+                this.networkInfo.enable_route = isOn
               }
             })
           }.borderRadius(20)
@@ -58,7 +67,7 @@ export struct EditNetwork {
               { t: '无DNS', v: 'not' },
               { t: '网络DNS', v: 'net' },
               { t: '自定义DNS', v: 'custom' }
-            ], (n: [Resource, number], i: number) => {
+            ], (n: [string], i: number) => {
               Button(n["t"], { buttonStyle: ButtonStyleMode.TEXTUAL, stateEffect: false })
                 .height(36)
                 .width('90%')
@@ -89,21 +98,36 @@ export struct EditNetwork {
           ListItem() {
             Column({space: 7}) {
               Text('IPv4 DNS')
-              TextInput({text: $$this.netID, placeholder: '请输入网络IPv4地址...'})
-              TextInput({text: $$this.netID, placeholder: '请输入网络IPv4地址...'})
+              TextInput({text: '', placeholder: '请输入网络IPv4地址...'})
+              TextInput({text: '', placeholder: '请输入网络IPv4地址...'})
               Text('IPv6 DNS')
-              TextInput({text: $$this.netID, placeholder: '请输入网络IPv6地址...'})
-              TextInput({text: $$this.netID, placeholder: '请输入网络IPv6地址...'})
+              TextInput({text: '', placeholder: '请输入网络IPv6地址...'})
+              TextInput({text: '', placeholder: '请输入网络IPv6地址...'})
             }
             .alignItems(HorizontalAlign.Start)
           }
+        }
+        if (!this.isNewNet) {
+          // 删除此网络
+          ListItem() {
+            theListItem({
+              title: '删除此网络',
+              isSkip: true,
+              titleColor: Color.Red,
+              isRowClick: true,
+              onClickCheck: () => {
+                this.deleteCurrent()
+              }
+            })
+          }.borderRadius(20)
+          .width('100%').height(56)
+          .backgroundColor($r('app.color.container_background'))
         }
       }
       .width('100%')
       .height(441.29)
       .contentEndOffset(56)
       .scrollBar(BarState.Off)
-      .padding({left: 8, right: 8})
       .alignListItem(ListItemAlign.Start)
     }
     .hideToolBar(true)
@@ -111,17 +135,99 @@ export struct EditNetwork {
     .backgroundColor($r('app.color.background'))
     .onReady(async (ctx: NavDestinationContext) => {
       // 接收信息
-      try {
-        const params: netNavInfo = ctx?.pathInfo?.param as netNavInfo
-        this.isNavBar = params.isNavbar
-        this.networkInfo = params.network_info as Network
-        this.netID = this.networkInfo.id as string
-        this.isZTOn = this.networkInfo.enable_route
-        this.lastNetworkInfo = this.networkInfo
-        console.log('EditNetwork 编辑网络页接收的params：', JSON.stringify(params))
-      } catch (e) {
-        console.log(`EditNetwork Navigate onReady catch exception: ${JSON.stringify(e)}`)
+      if (!this.isNewNet) {
+        try {
+          const params: netNavInfo = ctx?.pathInfo?.param as netNavInfo
+          this.isNavBar = params.isNavbar
+          this.networkInfo = params.network_info as Network
+          this.lastNetworkInfo = this.networkInfo
+          console.log('EditNetwork 编辑网络页接收的params：', JSON.stringify(params))
+        } catch (e) {
+          console.log(`EditNetwork Navigate onReady catch exception: ${JSON.stringify(e)}`)
+        }
       }
     })
   }
+
+  deleteCurrent() {
+    let uiContext = this.getUIContext();
+    let promptAction: PromptAction = uiContext.getPromptAction();
+    try {
+      promptAction.showDialog({
+        title: '是否删除本网络',
+        buttons: [
+          {
+            text: '删除',
+            color: '#ffff0000'
+          },
+          {
+            text: '取消',
+            color: $r('app.color.button_icon')
+          }
+        ]
+      }, (err, data) => {
+        if (err) {
+          console.error('EditMoon #onClickCheck showDialog err: ' + err);
+          return;
+        }
+        if (data.index == 0) {
+          // 删除
+          this.onDelete()
+        } else {
+          // 取消
+        }
+        console.info('EditMoon #onClickCheck showDialog success callback, click button: ' + data.index);
+      })
+    } catch (error) {
+      let message = (error as BusinessError).message
+      let code = (error as BusinessError).code
+      console.error(`EditMoon #onClickCheck showActionMenu args error code is ${code}, message is ${message}`)
+    }
+  }
+
+  onInfoChange() {
+    if (this.networkInfo != this.lastNetworkInfo && this.networkInfo != nullNetwork && this.lastNetworkInfo != nullNetwork) {
+      this.enableSave = true
+      console.log('EditNetwork#onInfoChange 是否编辑网络：', this.enableSave)
+    } else {
+      this.enableSave = false
+      console.log('EditNetwork#onInfoChange 是否编辑网络：', this.enableSave)
+    }
+  }
+
+  /**保存网络*/
+  onAccept() {
+
+  }
+  /**取消保存网络*/
+  onCancel() {
+
+  }
+  /**删除网络*/
+  onDelete() {
+
+  }
+  SaveDialogController: CustomDialogController = new CustomDialogController({
+    builder: ColumnCustomDialog({
+      isNew: this.isNewNet,
+      theDialogTitle: '是否保存当前网络',
+      confirm: ()=> { this.onAccept() },
+      cancel: ()=> { this.onCancel() },
+      delete: () => { this.onDelete() }
+    }),
+    onWillDismiss: (dismissDialogAction: DismissDialogAction) => {
+      // 1、PRESS_BACK    点击三键back、左滑/右滑、键盘ESC。
+      // 2、TOUCH_OUTSIDE    点击遮障层时
+      // 3、CLOSE_BUTTON    点击关闭按钮
+      if (dismissDialogAction.reason === DismissReason.TOUCH_OUTSIDE) {
+        // 点击遮蔽层不响应，防误触
+      } else {
+        // 完成任务后主动通过dismiss主动关闭对话框
+        dismissDialogAction.dismiss()
+        // 关闭背景模糊
+        this.isEnableIndexForegroundBlur = false
+      }
+    },
+  })
+
 }

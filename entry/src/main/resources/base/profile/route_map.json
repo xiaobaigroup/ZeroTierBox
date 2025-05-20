@@ -4,6 +4,11 @@
       "name": "EditNetworkPage",
       "pageSourceFile": "src/main/ets/view/EditNetwork.ets",
       "buildFunction": "EditNetworkPageBuilder"
+    },
+    {
+      "name": "EditMoonPage",
+      "pageSourceFile": "src/main/ets/view/EditMoon.ets",
+      "buildFunction": "EditMoonPageBuilder"
     }
   ]
 }
