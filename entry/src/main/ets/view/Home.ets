@@ -32,6 +32,7 @@ export struct Home {
   @State isShowNetPage: boolean = false
   @State isShowNodePage: boolean = false
   @State isShowMoonPage: boolean = false
+  @StorageProp('2in1') is2in1: boolean = false
   @Consume isEnableIndexForegroundBlur: boolean
   @Consume('netPageStack') netPageStack: NavPathStack
   @Consume('moonPageStack') moonPageStack: NavPathStack
@@ -40,6 +41,8 @@ export struct Home {
   @StorageProp('windowWidth') windowWidth: number = 0
   // 应用窗口的高度
   @StorageProp('windowHeight') windowHeight: number = 0
+  // 摄像头避让宽度
+  @StorageProp('leftAvoidWidth') leftAvoidWidth: number = 0
 
 
   aboutToAppear(): void {
@@ -56,18 +59,20 @@ export struct Home {
           .fontSize($r('app.float.home_title_font_size'))
           .fontWeight(FontWeight.Bold)
         Blank()
-        ButtonBuilder({
-          icons: $r('sys.symbol.plus'),
-          onCheck: () => {
-            if (this.uiConfig.currentViewContent == 'net') {
-              this.isNewNet = true
-              this.showModalPage = true
-            } else if (this.uiConfig.currentViewContent == 'moon') {
-              this.isNewMoon = true
-              this.showModalPage = true
+        if (this.uiConfig.currentViewContent !== 'node') {
+          ButtonBuilder({
+            icons: $r('sys.symbol.plus'),
+            onCheck: () => {
+              if (this.uiConfig.currentViewContent == 'net') {
+                this.isNewNet = true
+                this.showModalPage = true
+              } else if (this.uiConfig.currentViewContent == 'moon') {
+                this.isNewMoon = true
+                this.showModalPage = true
+              }
             }
-          }
-        })
+          })
+        }
         Column() {
           ButtonBuilder({
             icons: $r('sys.symbol.dot_grid_2x2')
@@ -77,6 +82,8 @@ export struct Home {
       }.height(56)
       .width('100%')
       .alignItems(VerticalAlign.Center)
+      .padding({left: this.leftAvoidWidth})
+
       // 列表栏
       if (this.NetworkData.length === 0) {
         Nothing({ name: $r('app.string.network') })
@@ -176,7 +183,9 @@ export struct Home {
             // 确定当前断点
             this.currentBp = breakpoint
           })
-        }.layoutWeight(1)
+        }
+        .layoutWeight(1)
+        .align(Alignment.Top)
         .scrollBar(BarState.Off)
         .enableScrollInteraction(this.windowHeight <= 450)
 

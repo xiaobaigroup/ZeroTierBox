@@ -23,7 +23,7 @@ export struct NodeList {
   build() {
     Column() {
       TopBuilder({
-        title: 'Moon节点',
+        title: '节点列表',
         isNavBar: this.isNavBar,
         showBackButton: false,
       })

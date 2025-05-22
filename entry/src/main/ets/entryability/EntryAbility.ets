@@ -2,7 +2,8 @@ import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.Ab
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
 import { AppState } from './AppState';
-import { BusinessError } from '@kit.BasicServicesKit';
+import { BusinessError, settings } from '@kit.BasicServicesKit';
+import { deviceInfo } from '@kit.BasicServicesKit';
 
 const DOMAIN = 0x0000;
 
@@ -16,15 +17,30 @@ export default class EntryAbility extends UIAbility {
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onDestroy');
   }
 
-  onWindowStageCreate(windowStage: window.WindowStage): void {
+  async onWindowStageCreate(windowStage: window.WindowStage): Promise<void> {
     // Main window is created, set main page for this ability
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onWindowStageCreate');
+
+    // 设置自动记忆最后关闭的窗口大小(仅2in1设备生效)
+    try {
+      await windowStage.setWindowRectAutoSave(true);
+      hilog.info(0xFF00, "EntryAbility", 'Succeeded in setting window rect auto-save')
+    } catch (exception) {
+      hilog.error(0xFF00, "EntryAbility", 'Failed to set window rect auto-save. Cause code: %{public}s smessage: %{public}s', exception.code, exception.message)
+    }
 
     windowStage.loadContent('pages/Index', async (err) => {
       if (err.code) {
         hilog.error(DOMAIN, 'testTag', 'Failed to load the content. Cause: %{public}s', JSON.stringify(err));
         return;
       }
+
+      // 设置标题栏 of the 2in1
+      // windowClass.setWindowDecorVisible(false)
+      // windowClass.setWindowTitleButtonVisible(false,false,false)
+      // When the title bar is invisible, set the height of the title bar and control the height of the three buttons (full screen/restore, maximize, and close) in the upper right corner.
+      // window.setWindowDecorHeight(64);
+
       // 初始化应用
       await AppState.init()
       hilog.info(DOMAIN, 'testTag', 'Succeeded in loading the content.');
@@ -59,6 +75,10 @@ export default class EntryAbility extends UIAbility {
       } else if (data.type == window.AvoidAreaType.TYPE_NAVIGATION_INDICATOR) {
         let bottomRectHeight = data.area.bottomRect.height;
         AppStorage.setOrCreate('bottomRectHeight', px2vp(bottomRectHeight));
+      } else if (data.type == window.AvoidAreaType.TYPE_CUTOUT) {
+        let leftAvoidWidth = data.area.leftRect.width
+        AppStorage.setOrCreate('leftAvoidWidth', px2vp(leftAvoidWidth));
+        hilog.info(0x0000, 'ZTWindowLog', '左侧避让宽度：%{public}i', px2vp(leftAvoidWidth))
       }
     });
 
@@ -67,7 +87,7 @@ export default class EntryAbility extends UIAbility {
     let rect = properties.windowRect
     let WindowHeight = rect.height
     let WindowWidth = rect.width
-    hilog.info(0x0000, 'PicaWindowLog', '窗口高度：%{public}d 宽度：%{public}i', rect.height, rect.width)
+    hilog.info(0x0000, 'ZTWindowLog', '窗口高度：%{public}d 宽度：%{public}i', rect.height, rect.width)
     AppStorage.setOrCreate('windowHeight', px2vp(WindowHeight))
     AppStorage.setOrCreate('windowWidth', px2vp(WindowWidth))
     // 监听窗口大小变化
