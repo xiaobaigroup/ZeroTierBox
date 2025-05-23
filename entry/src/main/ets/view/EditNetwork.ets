@@ -32,7 +32,7 @@ export struct EditNetwork {
         isNavBar: this.isNavBar,
         showBackButton: !this.isNewNet,
         onBack: () => {
-          this.netPageStack.pop(false)
+          this.netPageStack.pop(true)
         },
         showSaveButton: true,
         enableSave: this.enableSave,
@@ -148,7 +148,7 @@ export struct EditNetwork {
       }
     })
     .onBackPressed(() => {
-
+      this.netPageStack.pop(true)
       return true
     })
   }

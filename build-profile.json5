@@ -5,13 +5,13 @@
         "name": "default",
         "type": "HarmonyOS",
         "material": {
-          "certpath": "C:\\Users\\Administrator\\.ohos\\config\\default_ZeroTier_n34nbsIpTB8I_NSTTLndbRCvUDk1psX46s4klM8p8NA=.cer",
+          "certpath": "C:\\Users\\Administrator\\.ohos\\config\\default_ZeroTierBox_moBwXD0AYR_1HelMpcQqjWyu0u90jzk2PhCm9XQCHZs=.cer",
           "keyAlias": "debugKey",
-          "keyPassword": "0000001B56DE6FCACD2FE504AF432899116CF929237919439CE69AA47B46ADDA65C13D9E9B064507D6474E",
-          "profile": "C:\\Users\\Administrator\\.ohos\\config\\default_ZeroTier_n34nbsIpTB8I_NSTTLndbRCvUDk1psX46s4klM8p8NA=.p7b",
+          "keyPassword": "0000001BD34FF4BE9A76EAE7D4CCE9BF887C0BEAA230D89D180BD852163F1688662EA871CDA0CCD1178AF6",
+          "profile": "C:\\Users\\Administrator\\.ohos\\config\\default_ZeroTierBox_moBwXD0AYR_1HelMpcQqjWyu0u90jzk2PhCm9XQCHZs=.p7b",
           "signAlg": "SHA256withECDSA",
-          "storeFile": "C:\\Users\\Administrator\\.ohos\\config\\default_ZeroTier_n34nbsIpTB8I_NSTTLndbRCvUDk1psX46s4klM8p8NA=.p12",
-          "storePassword": "0000001B30A8B6F80BD160CB400D152B6BF442D944A60CCB2CDD60978C1CDC99854BBC2640344F9F4A1C99"
+          "storeFile": "C:\\Users\\Administrator\\.ohos\\config\\default_ZeroTierBox_moBwXD0AYR_1HelMpcQqjWyu0u90jzk2PhCm9XQCHZs=.p12",
+          "storePassword": "0000001BE9E98F9D1E5274583447FEEAE060210A396F478A3BA0C3E22E03B8D0E87DA08BFBEADDE112B6EE"
         }
       }
     ],

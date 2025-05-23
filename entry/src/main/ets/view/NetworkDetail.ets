@@ -89,6 +89,16 @@ export struct NetworkDetail {
     .hideTitleBar(true)
     .mode(NavigationMode.Stack)
     .margin({left: this.isNavBar ? 0 : 16, right: this.isNavBar ? 0 : 16})
+    .customNavContentTransition((from: NavContentInfo, to: NavContentInfo, operation: NavigationOperation)=>{
+      return {
+        onTransitionEnd: (isSuccess: boolean) => {},
+        timeout: 10,
+        // 转场开始时系统调用该方法，并传入转场上下文代理对象
+        transition: (transitionProxy: NavigationTransitionProxy) => {
+          animateTo({ onFinish: () => {transitionProxy.finishTransition()}},() => { })
+        }
+      }
+    })
   }
 
   pushToEdit() {
@@ -97,7 +107,7 @@ export struct NetworkDetail {
       network_info: this.currentViewNetwork
     }
     console.log('EditNetwork 编辑网络页将要接收的params：', JSON.stringify(params))
-    this.netPageStack.pushPathByName('EditNetworkPage', params, false)
+    this.netPageStack.pushPathByName('EditNetworkPage', params, true)
   }
 
 }

@@ -31,9 +31,9 @@ export struct EditMoon {
       TopBuilder({
         title: this.isNewMoon ? '添加Moon节点' : '编辑Moon节点',
         isNavBar: this.isNavBar,
-        showBackButton: true,
+        showBackButton: !this.isNewMoon,
         onBack: () => {
-          this.moonPageStack.pop(false)
+          this.moonPageStack.pop(true)
         },
         showSaveButton: true,
         enableSave: this.enableSave,
@@ -136,7 +136,7 @@ export struct EditMoon {
       }
     })
     .onBackPressed(() => {
-
+      this.moonPageStack.pop(true)
       return true
     })
   }
