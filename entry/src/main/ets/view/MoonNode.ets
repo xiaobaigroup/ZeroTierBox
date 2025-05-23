@@ -60,6 +60,7 @@ export struct MoonNode {
           .backgroundColor($r('app.color.container_background'))
         }, (item: Moon) => `${item.name}${Date.now()}`)
       }
+      .layoutWeight(1)
       .margin({top: 5})
       .contentEndOffset(56)
       .align(Alignment.Top)

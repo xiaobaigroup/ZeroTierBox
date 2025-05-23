@@ -92,7 +92,7 @@ export struct NetworkDetail {
     .customNavContentTransition((from: NavContentInfo, to: NavContentInfo, operation: NavigationOperation)=>{
       return {
         onTransitionEnd: (isSuccess: boolean) => {},
-        timeout: 10,
+        timeout: 100,
         // 转场开始时系统调用该方法，并传入转场上下文代理对象
         transition: (transitionProxy: NavigationTransitionProxy) => {
           animateTo({ onFinish: () => {transitionProxy.finishTransition()}},() => { })

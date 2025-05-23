@@ -125,7 +125,7 @@ export struct EditNetwork {
         }
       }
       .width('100%')
-      .height(441.29)
+      .layoutWeight(1)
       .contentEndOffset(56)
       .scrollBar(BarState.Off)
       .alignListItem(ListItemAlign.Start)

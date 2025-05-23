@@ -157,7 +157,7 @@ export struct Home {
                 .height(53 * this.NetworkData.length + 61)
                 .enableScrollInteraction(this.windowHeight > 450)
               }
-            }
+            }.height('100%')
             if (this.currentBp == 'md' || this.currentBp == 'lg') {
               // 详情 & 编辑
               GridCol({
