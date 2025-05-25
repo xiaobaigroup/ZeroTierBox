@@ -1,9 +1,9 @@
 import Network from '@system.network'
-import { Moon } from './Moon'
+import { MoonOrbit } from '../../repos/MoonOrbitRepo'
 
 export interface netNavInfo {
   isNavbar: boolean,
   isNew?: boolean,
   network_info?: Network,
-  moon_info?: Moon
+  moon_info?: MoonOrbit
 }

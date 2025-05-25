@@ -1,3 +1,5 @@
+import { MoonOrbit } from "../../repos/MoonOrbitRepo"
+
 
 export interface Moon {
   name: string,
@@ -6,8 +8,4 @@ export interface Moon {
   config_area?: 'out' | 'in'
 }
 
-export const nullMoon: Moon = {
-  name: '',
-  address: '',
-  seed: ''
-}
+export const nullMoon: MoonOrbit = new MoonOrbit("","", false)

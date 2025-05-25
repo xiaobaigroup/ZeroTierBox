@@ -4,7 +4,10 @@ import { ColumnCustomDialog } from "../components/CustomDialog"
 import { theListItem } from "../components/ListItem"
 import TopBuilder from "../components/TopBuilder"
 import { PromptAction } from "@kit.ArkUI"
-import { BusinessError } from "@kit.BasicServicesKit"
+import { BusinessError, emitter } from "@kit.BasicServicesKit"
+import ZeroTierViewModel from "../service/ZeroTierViewModel"
+import { MoonOrbit } from "../repos/MoonOrbitRepo"
+import { EventIds } from "../common/EventConstants"
 
 
 // 系统路由
@@ -20,11 +23,14 @@ export struct EditMoon {
   @Consume currentBp: string
   @State isNavBar: boolean = false
   @State enableSave: boolean = false
+  @State fileMode: string = ""
   @Consume isEnableIndexForegroundBlur: boolean
   @Consume('moonPageStack') moonPageStack: NavPathStack
-  @State @Watch('onInfoChange') moonInfo: Moon = nullMoon
-  @State @Watch('onInfoChange') lastMoonInfo: Moon = nullMoon
-
+  @State @Watch('onInfoChange') moonInfo: MoonOrbit = nullMoon
+  @State @Watch('onInfoChange') lastMoonInfo: MoonOrbit = nullMoon
+  aboutToAppear(): void {
+    this.fileMode = this.moonInfo.fromFile ? '从本地文件添加' : '从URL添加'
+  }
   build() {
     NavDestination() {
       TopBuilder({
@@ -37,7 +43,7 @@ export struct EditMoon {
         showSaveButton: true,
         enableSave: this.enableSave,
         onSave: () => {
-
+            this.SaveDialogController.open()
         }
       })
       List({space: 7}) {
@@ -53,15 +59,15 @@ export struct EditMoon {
                   SymbolGlyph(n['s'])
                   Text(n['t'])
                     .fontSize(this.currentBp == 'xs' || this.currentBp == 'sm' ? 14 : 16)
-                    .fontWeight(n['t'] == '从URL添加' ? FontWeight.Bold : FontWeight.Medium)
-                    .fontColor(n['t'] == '从URL添加' ? $r('sys.color.font_primary') : $r('sys.color.font_secondary'))
+                    .fontWeight(n['t'] == this.fileMode ? FontWeight.Bold : FontWeight.Medium)
+                    .fontColor(n['t'] == this.fileMode ? $r('sys.color.font_primary') : $r('sys.color.font_secondary'))
                 }
                 .height(56)
                 .width('90%')
                 .borderRadius(18)
                 .justifyContent(FlexAlign.Center)
                 .alignItems(HorizontalAlign.Center)
-                .backgroundColor(n['t'] == '从URL添加' ? $r('app.color.container_background') : $r('app.color.back'))
+                .backgroundColor(n['t'] == this.fileMode ? $r('app.color.container_background') : $r('app.color.back'))
                 .onClick(() => {
                   animateTo({
                     duration: 300,
@@ -69,12 +75,13 @@ export struct EditMoon {
                     playMode: PlayMode.Normal,
                     curve:Curve.Friction,
                   }, () => {
+                    this.fileMode = n["t"]
                     if (i == 0) {
+                      this.moonInfo.fromFile = false
                       // 从URL
-
                     } else {
+                      this.moonInfo.fromFile = true
                       // 从文件
-
                     }
                   })
                 })
@@ -85,16 +92,19 @@ export struct EditMoon {
             .backgroundColor($r('app.color.back'))
           }
         }
-        // 地址 & 种子
-        ListItem() {
-          Column({space: 7}) {
-            Text('Moon地址')
-            TextInput({text: $$this.moonInfo.address, placeholder: '请输入Moon地址...'})
-            Text('Moon种子')
-            TextInput({text: $$this.moonInfo.seed, placeholder: '请输入Moon种子...'})
+        if(!this.moonInfo.fromFile){
+          // 地址 & 种子
+          ListItem() {
+            Column({space: 7}) {
+              Text('Moon地址')
+              TextInput({text: $$this.moonInfo.moonWorldId, placeholder: '请输入Moon地址...'})
+              Text('Moon种子')
+              TextInput({text: $$this.moonInfo.moonSeed, placeholder: '请输入Moon种子...'})
+            }
+            .alignItems(HorizontalAlign.Start)
           }
-          .alignItems(HorizontalAlign.Start)
         }
+
         if (!this.isNewMoon) {
           // 删除此节点
           ListItem() {
@@ -127,8 +137,8 @@ export struct EditMoon {
         const params: netNavInfo = ctx?.pathInfo?.param as netNavInfo
         this.isNavBar = params.isNavbar
         this.isNewMoon = params.isNew as boolean
-        this.moonInfo = params.moon_info ? params.moon_info as Moon : nullMoon
-        this.lastMoonInfo = params.moon_info ? params.moon_info as Moon : nullMoon
+        this.moonInfo = params.moon_info ? params.moon_info : nullMoon
+        this.lastMoonInfo = params.moon_info ? params.moon_info : nullMoon
         console.log('EditMoon 编辑网络页接收的params：', JSON.stringify(params))
       } catch (e) {
         console.log(`EditMoon Navigate onReady catch exception: ${JSON.stringify(e)}`)
@@ -189,16 +199,22 @@ export struct EditMoon {
   }
 
   /**保存Moon节点*/
-  onAccept() {
-
+  async onAccept() {
+    await ZeroTierViewModel.addOrUpdateMoonOrbit(this.moonInfo)
+    emitter.emit({eventId: EventIds.FetchMoons})
+    emitter.emit({eventId: EventIds.CloseModel})
+    this.moonPageStack.pop(true)
   }
   /**取消保存Moon节点*/
   onCancel() {
 
   }
   /**删除Moon节点*/
-  onDelete() {
-
+  async onDelete() {
+    await ZeroTierViewModel.delMoonOrbit(this.moonInfo)
+    emitter.emit({eventId: EventIds.FetchMoons})
+    emitter.emit({eventId: EventIds.CloseModel})
+    this.moonPageStack.pop(true)
   }
   SaveDialogController: CustomDialogController = new CustomDialogController({
     builder: ColumnCustomDialog({

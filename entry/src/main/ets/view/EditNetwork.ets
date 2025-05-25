@@ -218,6 +218,7 @@ export struct EditNetwork {
   async onAccept() {
     await ZeroTierViewModel.addOrUpdateNetwork(this.networkInfo)
     emitter.emit({eventId: EventIds.FetchNetworks })
+    emitter.emit({eventId: EventIds.CloseModel})
   }
   /**取消保存网络*/
   onCancel() {
@@ -227,6 +228,7 @@ export struct EditNetwork {
   async onDelete() {
     await ZeroTierViewModel.delNetwork(this.networkInfo)
     emitter.emit({eventId: EventIds.FetchNetworks })
+    emitter.emit({eventId: EventIds.CloseModel})
   }
   SaveDialogController: CustomDialogController = new CustomDialogController({
     builder: ColumnCustomDialog({

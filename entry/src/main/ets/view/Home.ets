@@ -4,7 +4,6 @@ import { Network } from "../common/entities/Network";
 import { ProxyCard } from "./ProxyCard";
 import { theListItem } from "../components/ListItem";
 import { isEnd } from "../common/utils/GetEndInfo";
-import { hilog } from "@kit.PerformanceAnalysisKit";
 import { NetworkDetail } from "./NetworkDetail";
 import { ConvertInfo } from "../common/utils/ConvertNetworkDetails";
 import { EditNetwork } from "./EditNetwork";
@@ -48,7 +47,7 @@ export struct Home {
 
 
   aboutToAppear(): void {
-    emitter.on({eventId: EventIds.FetchNetworks},()=>{
+    emitter.on({eventId: EventIds.CloseModel},()=>{
       this.showModalPage = false
     })
   }
@@ -164,9 +163,7 @@ export struct Home {
             {
               if (this.uiConfig.currentViewContent == 'net') {
                 if(this.currentViewNetwork){
-                  NetworkDetail({
-                    networkDetail: ConvertInfo(this.currentViewNetwork)
-                  })
+                  NetworkDetail()
                 }
 
               } else if (this.uiConfig.currentViewContent == 'moon') {
@@ -280,8 +277,7 @@ export struct Home {
     } else if (this.isShowNetPage) {
       // 网络信息
       NetworkDetail({
-        isNavBar: false,
-        networkDetail: ConvertInfo(this.currentViewNetwork)
+        isNavBar: false
       })
     } else if (this.isShowMoonPage) {
       // Moon节点

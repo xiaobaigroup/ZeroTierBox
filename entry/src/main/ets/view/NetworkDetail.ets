@@ -1,18 +1,23 @@
 import { netNavInfo } from "../common/entities/NavInfo"
 import { Network, NetworkDetails } from "../common/entities/Network"
+import { ConvertInfo } from "../common/utils/ConvertNetworkDetails"
 import { theListItem } from "../components/ListItem"
 import TopBuilder from "../components/TopBuilder"
 
 @Component
 export struct NetworkDetail {
-
   @State isNavBar: boolean = true
-  @Consume currentViewNetwork: Network
-  @Prop networkDetail: NetworkDetails[]
+  @Consume @Watch('onNetworkChange') currentViewNetwork: Network
+  @State networkDetail: NetworkDetails[] = []
   @Consume('netPageStack') netPageStack: NavPathStack
   // 应用窗口的高度
   @StorageProp('windowHeight') windowHeight: number = 0
-
+  async aboutToAppear(): Promise<void> {
+    this.onNetworkChange()
+  }
+  onNetworkChange(){
+    this.networkDetail = ConvertInfo(this.currentViewNetwork, undefined)
+  }
   build() {
     Navigation(this.netPageStack) {
       TopBuilder({

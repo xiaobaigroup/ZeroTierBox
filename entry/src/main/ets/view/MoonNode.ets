@@ -2,30 +2,26 @@ import { Moon, nullMoon } from "../common/entities/Moon"
 import { netNavInfo } from "../common/entities/NavInfo"
 import { theListItem } from "../components/ListItem"
 import TopBuilder from "../components/TopBuilder"
+import { MoonOrbit } from "../repos/MoonOrbitRepo"
+import { emitter } from "@kit.BasicServicesKit"
+import { EventIds } from "../common/EventConstants"
+import ZeroTierViewModel from "../service/ZeroTierViewModel"
 
 @Component
 export struct MoonNode {
 
-  @State MoonList: Moon[] = [
-    {
-      name: '123',
-      address: '地址',
-      seed: '55555',
-      config_area: 'out'
-    },
-    {
-      name: '1253',
-      address: '地址',
-      seed: '55555',
-      config_area: 'in'
-    },
-  ]
+  @State MoonList: MoonOrbit[] = []
   @State isNavBar: boolean = true
-  @State currentMoonNode: Moon = nullMoon
+  @State currentMoonNode: MoonOrbit = nullMoon
   @Consume('moonPageStack') moonPageStack: NavPathStack
   // 应用窗口的高度
   @StorageProp('windowHeight') windowHeight: number = 0
-
+  aboutToAppear(): void {
+    emitter.on({eventId: EventIds.FetchMoons}, async  ()=>{
+      this.MoonList = await ZeroTierViewModel.fetchMoonOrbitList()
+    })
+    emitter.emit({eventId: EventIds.FetchMoons})
+  }
   build() {
     Navigation(this.moonPageStack) {
       TopBuilder({
@@ -38,15 +34,15 @@ export struct MoonNode {
         }
       })
       List({space: 7}) {
-        ForEach(this.MoonList, (item: Moon) => {
+        ForEach(this.MoonList, (item: MoonOrbit) => {
           ListItem() {
             theListItem({
-              title: item.name,
-              subtitle: item.address,
-              theId: item.name,
+              title: item.moonWorldId,
+              subtitle: item.moonSeed,
+              theId: item.moonWorldId,
               theRadioGroup: 'Moon',
-              currentRadio: this.currentMoonNode.name,
-              subtitle1: `配置文件：${item.config_area == 'out' ? '外部文件' : '内部文件'}`,
+              currentRadio: this.currentMoonNode.moonWorldId,
+              subtitle1: `配置文件：${item.cacheFile ? '外部文件' : '内部文件'}`,
               onRadioChange: (isChecked) => {
                 if (isChecked) {
                   this.currentMoonNode = item
@@ -58,7 +54,7 @@ export struct MoonNode {
             })
           }.borderRadius(20)
           .backgroundColor($r('app.color.container_background'))
-        }, (item: Moon) => `${item.name}${Date.now()}`)
+        }, (item: MoonOrbit) => `${item.moonWorldId}`)
       }
       .layoutWeight(1)
       .margin({top: 5})
@@ -72,7 +68,7 @@ export struct MoonNode {
     .margin({left: this.isNavBar ? 0 : 16, right: this.isNavBar ? 0 : 16})
   }
 
-  pushToEdit(item?: Moon) {
+  pushToEdit(item?: MoonOrbit) {
     const params: netNavInfo = {
       isNavbar: this.isNavBar,
       isNew: item ? false : true,

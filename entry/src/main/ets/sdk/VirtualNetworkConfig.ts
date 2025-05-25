@@ -27,7 +27,7 @@ enum VirtualNetworkType {
   NETWORK_TYPE_PRIVATE = 0,
   NETWORK_TYPE_PUBLIC = 1
 }
-enum VirtualNetworkStatus {
+export enum VirtualNetworkStatus {
   NETWORK_STATUS_REQUESTING_CONFIGURATION = 0,
   NETWORK_STATUS_OK = 1,
   NETWORK_STATUS_ACCESS_DENIED = 2,
@@ -39,19 +39,19 @@ enum VirtualNetworkStatus {
 
 export class VirtualNetworkConfig {
   private readonly nwid: number;
-  private readonly mac: number;
-  private readonly name: string;
-  private readonly status: VirtualNetworkStatus;
-  private readonly type: VirtualNetworkType;
-  private readonly mtu: number;
-  private readonly dhcp: boolean;
-  private readonly bridge: boolean;
-  private readonly broadcastEnabled: boolean;
-  private readonly portError: number;
-  private readonly netconfRevision: number;
-  private readonly assignedAddresses: string[]; // 使用字符串数组代替 InetSocketAddress[]
-  private readonly routes: string[]; // 假设 VirtualNetworkRoute 是一个字符串数组
-  private readonly dns: string; // 假设 VirtualNetworkDNS 是字符串类型
+  readonly mac: number;
+  readonly name: string;
+  readonly status: VirtualNetworkStatus;
+  readonly type: VirtualNetworkType;
+  readonly mtu: number;
+  readonly dhcp: boolean;
+  readonly bridge: boolean;
+  readonly broadcastEnabled: boolean;
+  readonly portError: number;
+  readonly netconfRevision: number;
+  readonly assignedAddresses: string[]; // 使用字符串数组代替 InetSocketAddress[]
+  readonly routes: string[]; // 假设 VirtualNetworkRoute 是一个字符串数组
+  readonly dns: string; // 假设 VirtualNetworkDNS 是字符串类型
 
   constructor(
     nwid: number,
@@ -84,7 +84,12 @@ export class VirtualNetworkConfig {
     this.routes = routes;
     this.dns = dns;
   }
-
+  getStatus(): string{
+    return ""
+  }
+  getType(): string{
+    return ""
+  }
   compareTo(other: VirtualNetworkConfig): number {
     if (this.nwid < other.nwid) return -1;
     if (this.nwid > other.nwid) return 1;
