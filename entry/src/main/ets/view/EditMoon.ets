@@ -1,6 +1,5 @@
 import { Moon, nullMoon } from "../common/entities/Moon"
 import { netNavInfo } from "../common/entities/NavInfo"
-import { Network, nullNetwork } from "../common/entities/Network"
 import { ColumnCustomDialog } from "../components/CustomDialog"
 import { theListItem } from "../components/ListItem"
 import TopBuilder from "../components/TopBuilder"

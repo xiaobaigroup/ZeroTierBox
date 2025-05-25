@@ -62,21 +62,20 @@ export struct NetworkDetail {
           }.borderRadius(20)
           .margin({ bottom: 7})
           .backgroundColor($r('app.color.container_background'))
-          Row() {
-            // 删除
-            theListItem({
-              title: '删除此网络',
-              isSkip: true,
-              titleColor: Color.Red,
-              isRowClick: true,
-              onClickCheck: () => {
-
-              }
-            })
-          }.borderRadius(20)
-          .backgroundColor($r('app.color.container_background'))
-          .hitTestBehavior(HitTestMode.Block)
-
+          // Row() {
+          //   // 删除
+          //   theListItem({
+          //     title: '删除此网络',
+          //     isSkip: true,
+          //     titleColor: Color.Red,
+          //     isRowClick: true,
+          //     onClickCheck: () => {
+          //
+          //     }
+          //   })
+          // }.borderRadius(20)
+          // .backgroundColor($r('app.color.container_background'))
+          // .hitTestBehavior(HitTestMode.Block)
         }
         .width('100%')
         .justifyContent(FlexAlign.Start)

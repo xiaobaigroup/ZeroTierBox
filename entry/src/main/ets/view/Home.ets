@@ -15,6 +15,8 @@ import { MoonNode } from "./MoonNode";
 import { EditMoon } from "./EditMoon";
 import { UIConfig } from "../entryability/AppState";
 import { NodeList } from "./NodeList";
+import { emitter } from "@kit.BasicServicesKit";
+import { EventIds } from "../common/EventConstants";
 
 
 @Component
@@ -27,7 +29,6 @@ export struct Home {
   @Consume isNewMoon: boolean
   @Consume NetworkData: Network[]
   @Consume currentViewNetwork: Network
-  @Consume currentRadioNetwork: Network
   @State showModalPage: boolean = false
   @State isShowNetPage: boolean = false
   @State isShowNodePage: boolean = false
@@ -46,9 +47,9 @@ export struct Home {
 
 
   aboutToAppear(): void {
-    // 临时赋值
-    this.currentRadioNetwork = this.NetworkData[0]
-    this.currentViewNetwork = this.NetworkData[0]
+    emitter.on({eventId: EventIds.FetchNetworks},()=>{
+      this.showModalPage = false
+    })
   }
 
   build() {
@@ -103,29 +104,27 @@ export struct Home {
             })
             {
               Column({space: 12}) {
-                // 代理信息
-                ProxyCard({
-                  latency: this.latency
-                })
+                if(this.currentViewNetwork){
+                  ProxyCard({
+                    latency: this.latency
+                  })
+                }
+
                 // 网络列表
                 List() {
                   ForEach(this.NetworkData, (item: Network, index: number) => {
                     ListItem() {
                       Column() {
                         theListItem({
-                          title: item.name,
-                          subtitle: `网络ID：${item.id}`,
-                          theId: item.id,
+                          title: item.networkName,
+                          subtitle: `网络ID：${item.networkId}`,
+                          theId: item.networkId,
                           theRadioGroup: 'Network',
-                          currentRadio: this.currentRadioNetwork.id,
+                          isOn: this.currentViewNetwork?.networkId == item.networkId,
+                          currentRadio: this.currentViewNetwork?.networkId,
                           onRadioChange: (isChecked) => {
                             console.log(`Home #ListItem#onCheckChange 已变化：${isChecked}`)
-                            if (isChecked) {
-                              console.log(`Home #ListItem#onCheckChange 已选中：${isChecked}`)
-                              this.currentRadioNetwork = item
-                              // TODO 网络切换功能实现
-
-                            }
+                            this.currentViewNetwork = item
                           },
                           onLeftClickCheck: () => {
                             this.currentViewNetwork = item
@@ -165,10 +164,12 @@ export struct Home {
               })
               {
                 if (this.uiConfig.currentViewContent == 'net') {
-                  // 网络详情
-                  NetworkDetail({
-                    networkDetail: ConvertInfo(this.currentViewNetwork)
-                  })
+                  if(this.currentViewNetwork){
+                    NetworkDetail({
+                      networkDetail: ConvertInfo(this.currentViewNetwork)
+                    })
+                  }
+
                 } else if (this.uiConfig.currentViewContent == 'moon') {
                   // Moon节点
                   MoonNode()

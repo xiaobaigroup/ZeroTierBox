@@ -4,7 +4,7 @@ import { getColorForLatency } from "../common/utils/GetLatencyColor"
 @Component
 export struct ProxyCard {
   @State latency: number = 0
-  @Consume currentRadioNetwork: Network
+  @Consume currentViewNetwork: Network
   @Consume('icon_emphasize') icon_emphasize: ResourceColor
 
   build() {
@@ -12,13 +12,13 @@ export struct ProxyCard {
       Row() {
         // 名称-内网IP
         Column() {
-          Text(this.currentRadioNetwork.name)
+          Text(this.currentViewNetwork.networkName)
             .maxLines(2)
             .fontSize($r('app.float.home_title_font_size'))
             .fontWeight(FontWeight.Bold)
             .fontColor($r('sys.color.font_primary'))
             .textOverflow({ overflow: TextOverflow.Ellipsis})
-          Text(this.currentRadioNetwork.ip)
+          Text("ip")
             .fontSize($r('app.float.font_secondary_size'))
             .fontColor($r('sys.color.font_secondary'))
             .maxLines(1)

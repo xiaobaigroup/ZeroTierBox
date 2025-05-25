@@ -4,11 +4,13 @@ import { window } from '@kit.ArkUI';
 import { AppState } from './AppState';
 import { BusinessError, settings } from '@kit.BasicServicesKit';
 import { deviceInfo } from '@kit.BasicServicesKit';
+import ZeroTierViewModel from '../service/ZeroTierViewModel';
 
 const DOMAIN = 0x0000;
 
 export default class EntryAbility extends UIAbility {
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    ZeroTierViewModel.init(this.context)
     this.context.getApplicationContext().setColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET);
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onCreate');
   }

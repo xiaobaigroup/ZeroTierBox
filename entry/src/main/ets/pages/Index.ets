@@ -1,82 +1,16 @@
-import { Network, nullNetwork } from '../common/entities/Network'
+import {  nullNetwork } from '../common/entities/Network'
 import { UIConfig } from '../entryability/AppState'
 import { Home } from '../view/Home'
+import { emitter } from '@kit.BasicServicesKit'
+import { EventIds } from '../common/EventConstants'
+import ZeroTierViewModel from '../service/ZeroTierViewModel'
+import { Network } from '../model/NetworkConfig'
 
 @Entry
 @Component
 struct Index {
   // 测试数据，后续置空
-  @Provide NetworkData: Network[]  = [
-    {
-      name: '0Xiaobai_Network1',
-      id: 'QWERTYUIOPASDFGH',
-      status: true,
-      type: true,
-      ip: '255.255.255.255',
-      mac: 'aa:bb:cc:dd:ee:ff',
-      mtu: 2800,
-      broadcast: true,
-      bridging: false,
-      dns: 'net',
-      dns_info: {
-        ipv4: ['http://127.0.0.1'],
-        ipv6: ['https://127.0.0.1']
-      },
-      enable_route: true
-    },
-    {
-      name: '1Xiaobai_Network2',
-      id: 'QWERTYUIOLASDFGH',
-      status: true,
-      type: true,
-      ip: '125.255.255.255',
-      mac: 'aa:bb:cc:dd:ee:ff',
-      mtu: 2800,
-      broadcast: false,
-      bridging: true,
-      dns: 'custom',
-      dns_info: {
-        ipv4: ['http://127.0.0.1'],
-        ipv6: ['https://127.0.0.1']
-      },
-      enable_route: false
-    },
-    {
-      name: '2Xiaobai_Network3',
-      id: 'QWERTYUIOPASFJHH',
-      status: true,
-      type: true,
-      ip: '255.255.235.255',
-      mac: 'aa:bb:cc:gg:ee:ff',
-      mtu: 2800,
-      broadcast: true,
-      bridging: false,
-      dns: 'not',
-      dns_info: {
-        ipv4: ['http://127.0.0.1'],
-        ipv6: ['https://127.0.0.1']
-      },
-      enable_route: false
-    },
-    {
-      name: '3Xiaobai_Network4',
-      id: 'QWERTYUIOPASDFHD',
-      status: true,
-      type: true,
-      ip: '255.165.255.255',
-      mac: 'aa:bb:cc:dd:ee:ff',
-      mtu: 2800,
-      broadcast: true,
-      bridging: false,
-      dns: 'net',
-      dns_info: {
-        ipv4: ['http://127.0.0.1'],
-        ipv6: ['https://127.0.0.1']
-      },
-      enable_route: false
-    }
-
-  ]
+  @Provide NetworkData: Network[]  = []
   @Provide isNewNet: boolean = false
   @Provide isNewMoon: boolean = false
   @Provide currentBp: string = 'unknown'
@@ -96,6 +30,13 @@ struct Index {
   // 主题色
   @Provide('icon_emphasize') icon_emphasize: ResourceColor = $r('sys.color.icon_emphasize')
 
+  aboutToAppear(): void {
+    emitter.on({eventId: EventIds.FetchNetworks}, async ()=>{
+      this.NetworkData = await ZeroTierViewModel.fetchNetworkList()
+      this.currentViewNetwork = this.NetworkData[0]
+    })
+    emitter.emit({eventId: EventIds.FetchNetworks})
+  }
   build() {
     Column() {
       Home()

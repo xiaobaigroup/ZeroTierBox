@@ -1,4 +1,3 @@
-import { Network } from "../common/entities/Network"
 
 @Component
 export struct theListItem {
