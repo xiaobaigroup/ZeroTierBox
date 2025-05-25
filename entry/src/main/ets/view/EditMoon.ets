@@ -32,7 +32,7 @@ export struct EditMoon {
         isNavBar: this.isNavBar,
         showBackButton: !this.isNewMoon,
         onBack: () => {
-          this.moonPageStack.pop(true)
+          this.moonPageStack.pop(false)
         },
         showSaveButton: true,
         enableSave: this.enableSave,
@@ -135,7 +135,7 @@ export struct EditMoon {
       }
     })
     .onBackPressed(() => {
-      this.moonPageStack.pop(true)
+      this.moonPageStack.pop(false)
       return true
     })
   }

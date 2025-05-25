@@ -3,7 +3,7 @@
 export class UIConfig {
   // 背景模糊
   BackgroundBlurr: boolean = true
-  currentViewContent: 'moon' | 'net' | 'node' = 'net'
+  currentViewContent: 'moon' | 'net' | 'node' | 'settings' = 'net'
   constructor() {
   }
 }

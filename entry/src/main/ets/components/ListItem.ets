@@ -1,3 +1,4 @@
+import { Network } from "../model/NetworkConfig"
 
 @Component
 export struct theListItem {
@@ -18,6 +19,9 @@ export struct theListItem {
   // 是否整行点击
   @State isRowClick: boolean = false
   @State titleColor: ResourceColor = ''
+
+  @Consume currentViewNetwork: Network
+
   onRadioChange: (isChecked: boolean) => void = () => {}
   onToggleChange: (isOn: boolean) => void = () => {}
   onLeftClickCheck: () => void = () => {}
@@ -37,16 +41,26 @@ export struct theListItem {
           .geometryTransition(this.title)
           .hitTestBehavior(HitTestMode.None)
           .fontSize(16)
-        Text(this.subtitle)
-          .theText()
-        Text(this.subtitle1)
-          .theText()
-        Text(this.subtitle2)
-          .theText()
-        Text(this.subtitle3)
-          .theText()
-        Text(this.subtitle4)
-          .theText()
+        if (this.subtitle) {
+          Text(this.subtitle)
+            .theText()
+        }
+        if (this.subtitle1) {
+          Text(this.subtitle1)
+            .theText()
+        }
+        if (this.subtitle2) {
+          Text(this.subtitle2)
+            .theText()
+        }
+        if (this.subtitle3) {
+          Text(this.subtitle3)
+            .theText()
+        }
+        if (this.subtitle4) {
+          Text(this.subtitle4)
+            .theText()
+        }
       }
       .layoutWeight(1)
       .alignItems(HorizontalAlign.Start)
@@ -75,8 +89,8 @@ export struct theListItem {
           })
       } else if (this.theId) {
         Radio({value: this.theId, group: this.theRadioGroup})
-          .hitTestBehavior(HitTestMode.Block)
-          .checked(this.currentRadio === this.theId)
+          .hitTestBehavior(this.isRowClick ? HitTestMode.None : HitTestMode.Block)
+          .checked(this.currentViewNetwork.networkId === this.theId)
           .onChange((isChecked) => {
             this.onRadioChange(isChecked)
           })
@@ -89,6 +103,7 @@ export struct theListItem {
       // 整行点击，需配合isRowClick使用
       this.onClickCheck()
     })
+
   }
 }
 

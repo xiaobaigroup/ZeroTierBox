@@ -17,6 +17,7 @@ import { UIConfig } from "../entryability/AppState";
 import { NodeList } from "./NodeList";
 import { emitter } from "@kit.BasicServicesKit";
 import { EventIds } from "../common/EventConstants";
+import { Settings } from "./Settings";
 
 
 @Component
@@ -86,31 +87,31 @@ export struct Home {
       .padding({left: this.leftAvoidWidth})
 
       // 列表栏
-      if (this.NetworkData.length === 0) {
-        Nothing({ name: $r('app.string.network') })
-      } else {
-        Scroll() {
-          GridRow({
-            columns: 8,
-            gutter: { x: 10, y: 12 },
-            breakpoints: { value: ["320vp", "600vp", "1000vp"],
-              reference: BreakpointsReference.WindowSize },
-            direction: GridRowDirection.Row
+      Scroll() {
+        GridRow({
+          columns: 8,
+          gutter: { x: 10, y: 12 },
+          breakpoints: { value: ["320vp", "600vp", "1000vp"],
+            reference: BreakpointsReference.WindowSize },
+          direction: GridRowDirection.Row
+        })
+        {
+          // 信息
+          GridCol({
+            span: { xs: 8, sm: 8, md: 4, lg: 4 }
           })
           {
-            // 信息
-            GridCol({
-              span: { xs: 8, sm: 8, md: 4, lg: 4 }
-            })
-            {
-              Column({space: 12}) {
-                if(this.currentViewNetwork){
-                  ProxyCard({
-                    latency: this.latency
-                  })
-                }
+            Column({space: 12}) {
+              if(this.currentViewNetwork){
+                ProxyCard({
+                  latency: this.latency
+                })
+              }
 
-                // 网络列表
+              // 网络列表
+              if (this.NetworkData.length === 0) {
+                Nothing({ name: $r('app.string.network') })
+              } else {
                 List() {
                   ForEach(this.NetworkData, (item: Network, index: number) => {
                     ListItem() {
@@ -120,20 +121,16 @@ export struct Home {
                           subtitle: `网络ID：${item.networkId}`,
                           theId: item.networkId,
                           theRadioGroup: 'Network',
-                          isOn: this.currentViewNetwork?.networkId == item.networkId,
-                          currentRadio: this.currentViewNetwork?.networkId,
-                          onRadioChange: (isChecked) => {
-                            console.log(`Home #ListItem#onCheckChange 已变化：${isChecked}`)
-                            this.currentViewNetwork = item
-                          },
-                          onLeftClickCheck: () => {
-                            this.currentViewNetwork = item
-                            if (this.currentBp == 'xs' || this.currentBp == 'sm') {
+                          isRowClick: true,
+                          onClickCheck: () => {
+                            if (this.currentBp == 'xs' || this.currentBp == 'sm' && this.currentViewNetwork?.networkId == item.networkId) {
                               this.isNewNet = false
                               this.isShowNodePage = false
                               this.isShowMoonPage = false
                               this.isShowNetPage = true
                               this.showModalPage = true
+                            } else {
+                              this.currentViewNetwork = item
                             }
                           }
                         })
@@ -156,41 +153,45 @@ export struct Home {
                 .height(53 * this.NetworkData.length + 61)
                 .enableScrollInteraction(this.windowHeight > 450)
               }
-            }.height('100%')
-            if (this.currentBp == 'md' || this.currentBp == 'lg') {
-              // 详情 & 编辑
-              GridCol({
-                span: { xs: 0,  sm: 0, md: 4, lg: 4 },
-              })
-              {
-                if (this.uiConfig.currentViewContent == 'net') {
-                  if(this.currentViewNetwork){
-                    NetworkDetail({
-                      networkDetail: ConvertInfo(this.currentViewNetwork)
-                    })
-                  }
 
-                } else if (this.uiConfig.currentViewContent == 'moon') {
-                  // Moon节点
-                  MoonNode()
-                } else if (this.uiConfig.currentViewContent == 'node') {
-                  // 节点列表
-                  NodeList()
+            }
+          }.height('100%')
+          if (this.currentBp == 'md' || this.currentBp == 'lg') {
+            // 详情 & 编辑
+            GridCol({
+              span: { xs: 0,  sm: 0, md: 4, lg: 4 },
+            })
+            {
+              if (this.uiConfig.currentViewContent == 'net') {
+                if(this.currentViewNetwork){
+                  NetworkDetail({
+                    networkDetail: ConvertInfo(this.currentViewNetwork)
+                  })
                 }
+
+              } else if (this.uiConfig.currentViewContent == 'moon') {
+                // Moon节点
+                MoonNode()
+              } else if (this.uiConfig.currentViewContent == 'node') {
+                // 节点列表
+                NodeList()
+              } else {
+                // 设置
+                Settings({ isNavBar: true})
               }
             }
           }
-          .onBreakpointChange((breakpoint) => {
-            // 确定当前断点
-            this.currentBp = breakpoint
-          })
         }
-        .layoutWeight(1)
-        .align(Alignment.Top)
-        .scrollBar(BarState.Off)
-        .enableScrollInteraction(this.windowHeight <= 450)
-
+        .onBreakpointChange((breakpoint) => {
+          // 确定当前断点
+          this.currentBp = breakpoint
+        })
       }
+      .layoutWeight(1)
+      .align(Alignment.Top)
+      .scrollBar(BarState.Off)
+      .enableScrollInteraction(this.windowHeight <= 450)
+
     }.width('100%')
     .padding({left: 14, right: 14})
     .justifyContent(FlexAlign.Start)
@@ -233,7 +234,10 @@ export struct Home {
           .onClick(() => {
             if (index == 3) {
               // 设置
-              this.showModalPage = true
+              this.uiConfig.currentViewContent = 'settings'
+              if (this.currentBp == 'xs' || this.currentBp == 'sm') {
+                this.showModalPage = true
+              }
             } else if (index == 2) {
               // Moon
               this.uiConfig.currentViewContent = 'moon'
@@ -291,7 +295,9 @@ export struct Home {
       })
     } else {
       // 设置
-
+      Settings({
+        isNavBar: false
+      })
     }
   }
 

@@ -33,7 +33,7 @@ struct Index {
   aboutToAppear(): void {
     emitter.on({eventId: EventIds.FetchNetworks}, async ()=>{
       this.NetworkData = await ZeroTierViewModel.fetchNetworkList()
-      this.currentViewNetwork = this.NetworkData[0]
+      // this.currentViewNetwork = this.NetworkData[0]
     })
     emitter.emit({eventId: EventIds.FetchNetworks})
   }

@@ -70,16 +70,6 @@ export struct MoonNode {
     .hideTitleBar(true)
     .mode(NavigationMode.Stack)
     .margin({left: this.isNavBar ? 0 : 16, right: this.isNavBar ? 0 : 16})
-    .customNavContentTransition((from: NavContentInfo, to: NavContentInfo, operation: NavigationOperation)=>{
-      return {
-        onTransitionEnd: (isSuccess: boolean) => {},
-        timeout: 10,
-        // 转场开始时系统调用该方法，并传入转场上下文代理对象
-        transition: (transitionProxy: NavigationTransitionProxy) => {
-          animateTo({ onFinish: () => {transitionProxy.finishTransition()}},() => { })
-        }
-      }
-    })
   }
 
   pushToEdit(item?: Moon) {
@@ -88,7 +78,7 @@ export struct MoonNode {
       isNew: item ? false : true,
       moon_info: item
     }
-    this.moonPageStack.pushPathByName('EditMoonPage', params, true)
+    this.moonPageStack.pushPathByName('EditMoonPage', params, false)
   }
 
 }
