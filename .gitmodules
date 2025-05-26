@@ -1,0 +1,3 @@
+[submodule "entry/src/main/cpp/zerotier"]
+	path = entry/src/main/cpp/zerotier
+	url = https://github.com/kaaass/ZeroTierOne.git
