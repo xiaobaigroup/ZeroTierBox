@@ -1,0 +1,368 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "module description"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "label"
+    },
+    {
+      "name": "app_name",
+      "value": "Zerotier Fix"
+    },
+    {
+      "name": "button_connect",
+      "value": "Connect"
+    },
+    {
+      "name": "button_disconnect",
+      "value": "Disconnect"
+    },
+    {
+      "name": "custom_dns",
+      "value": "DNS Servers"
+    },
+    {
+      "name": "custom_dns_tab_title",
+      "value": "Custom DNS"
+    },
+    {
+      "name": "default_route",
+      "value": "Route all traffic through ZeroTier. (Requires external configuration of the network)"
+    },
+    {
+      "name": "delete_network",
+      "value": "Delete"
+    },
+    {
+      "name": "device_label",
+      "value": "Device:"
+    },
+    {
+      "name": "dns_label_string",
+      "value": "DNS"
+    },
+    {
+      "name": "dnsv4",
+      "value": "IPv4 DNS"
+    },
+    {
+      "name": "dnsv6",
+      "value": "IPv6 DNS"
+    },
+    {
+      "name": "ip_addresses_label",
+      "value": "IP Addresses"
+    },
+    {
+      "name": "join_network",
+      "value": "Add Network"
+    },
+    {
+      "name": "leave_button_text",
+      "value": "Leave Network"
+    },
+    {
+      "name": "load_planet",
+      "value": "Load Planet"
+    },
+    {
+      "name": "load_planet_summary",
+      "value": "You will need to disconnect and reconnect for this setting to take effect."
+    },
+    {
+      "name": "mac_label",
+      "value": "MAC:"
+    },
+    {
+      "name": "menu_join_network",
+      "value": "Add Network"
+    },
+    {
+      "name": "network_bridging",
+      "value": "Bridging"
+    },
+    {
+      "name": "network_broadcast",
+      "value": "Broadcast"
+    },
+    {
+      "name": "network_default_route",
+      "value": "Route Via ZeroTier"
+    },
+    {
+      "name": "network_dns_tab_title",
+      "value": "Network DNS"
+    },
+    {
+      "name": "network_dns_text",
+      "value": "DNS configuration managed by network controller."
+    },
+    {
+      "name": "network_id",
+      "value": "Network ID:"
+    },
+    {
+      "name": "network_id_string",
+      "value": "Network ID:"
+    },
+    {
+      "name": "network_ips",
+      "value": "Managed IPs"
+    },
+    {
+      "name": "network_mac",
+      "value": "MAC"
+    },
+    {
+      "name": "network_mtu",
+      "value": "MTU"
+    },
+    {
+      "name": "network_dns_mode",
+      "value": "DNS Mode"
+    },
+    {
+      "name": "network_dns_mode_no_dns",
+      "value": "No DNS"
+    },
+    {
+      "name": "network_dns_mode_network_dns",
+      "value": "Network DNS"
+    },
+    {
+      "name": "network_dns_mode_custom_dns",
+      "value": "Custom DNS"
+    },
+    {
+      "name": "network_name",
+      "value": "Network Name:"
+    },
+    {
+      "name": "network_name_string",
+      "value": "Network Name:"
+    },
+    {
+      "name": "network_status",
+      "value": "Status"
+    },
+    {
+      "name": "network_status_not_connected",
+      "value": "Not Connected"
+    },
+    {
+      "name": "network_status_access_denied",
+      "value": "Access Denied"
+    },
+    {
+      "name": "network_status_client_too_old",
+      "value": "Client Out of Date"
+    },
+    {
+      "name": "network_status_not_found",
+      "value": "Network Not Found"
+    },
+    {
+      "name": "network_status_ok",
+      "value": "OK"
+    },
+    {
+      "name": "network_status_port_error",
+      "value": "Port Error"
+    },
+    {
+      "name": "network_status_requesting_configuration",
+      "value": "Requesting Configuration"
+    },
+    {
+      "name": "network_status_unknown",
+      "value": "Unknown"
+    },
+    {
+      "name": "network_status_authentication_required",
+      "value": "Authentication Required"
+    },
+    {
+      "name": "network_type",
+      "value": "Type"
+    },
+    {
+      "name": "network_type_label",
+      "value": "Type:"
+    },
+    {
+      "name": "network_type_private",
+      "value": "Private"
+    },
+    {
+      "name": "network_type_public",
+      "value": "Public"
+    },
+    {
+      "name": "network_type_unknown",
+      "value": "Unknown"
+    },
+    {
+      "name": "no_dns_tab_title",
+      "value": "No DNS"
+    },
+    {
+      "name": "no_dns_text",
+      "value": "DNS settings will not be configured."
+    },
+    {
+      "name": "planet_settings",
+      "value": "Planet Settings"
+    },
+    {
+      "name": "preferences_general",
+      "value": "General Settings"
+    },
+    {
+      "name": "preferences_general_start_on_boot",
+      "value": "Start ZeroTier Fix on Device Startup"
+    },
+    {
+      "name": "preferences_network",
+      "value": "Network Settings"
+    },
+    {
+      "name": "preferences_network_auto_rejoin",
+      "value": "Automatically Re-join Networks on Start"
+    },
+    {
+      "name": "preferences_network_disable_ipv6",
+      "value": "Disable IPv6"
+    },
+    {
+      "name": "preferences_network_disable_ipv6_summary",
+      "value": "You will need to disconnect & reconnect for this setting to take effect."
+    },
+    {
+      "name": "preferences_network_use_cell_data",
+      "value": "Use Cellular Data"
+    },
+    {
+      "name": "reset_planet",
+      "value": "Reset Planet"
+    },
+    {
+      "name": "settings",
+      "value": "Settings"
+    },
+    {
+      "name": "status_label",
+      "value": "Status:"
+    },
+    {
+      "name": "title_activity_zero_tier_one__main",
+      "value": "ZeroTier Fix"
+    },
+    {
+      "name": "use_custom_dns",
+      "value": "Use Custom DNS Servers"
+    },
+    {
+      "name": "status_offline",
+      "value": "OFFLINE"
+    },
+    {
+      "name": "status_online",
+      "value": "ONLINE"
+    },
+    {
+      "name": "toast_no_network",
+      "value": "No Network Connectivity. ZeroTier cannot start."
+    },
+    {
+      "name": "toast_mobile_data",
+      "value": "Currently using mobile data. Enable \"Use Cellular Data\" in order to start ZeroTier."
+    },
+    {
+      "name": "menu_peers",
+      "value": "Peers"
+    },
+    {
+      "name": "menu_orbit",
+      "value": "Orbit"
+    },
+    {
+      "name": "enabled",
+      "value": "Enabled"
+    },
+    {
+      "name": "disabled",
+      "value": "Disabled"
+    },
+    {
+      "name": "moon_world_id",
+      "value": "Moon World ID:"
+    },
+    {
+      "name": "moon_seed",
+      "value": "Moon Seed:"
+    },
+    {
+      "name": "moon_orbit_activity",
+      "value": "Moon Orbit"
+    },
+    {
+      "name": "delete_moon_orbit",
+      "value": "Delete"
+    },
+    {
+      "name": "moon_seed_hint",
+      "value": "Moon Seed is an arbitrary node that holds Moon information. If you are not sure, it can be the same as Moon World ID."
+    },
+    {
+      "name": "moon_orbit_info",
+      "value": "Moon Orbit Information"
+    },
+    {
+      "name": "add",
+      "value": "Add"
+    },
+    {
+      "name": "no_data",
+      "value": "No data"
+    },
+    {
+      "name": "moon_world_id_wrong_format",
+      "value": "Moon World ID has wrong format!"
+    },
+    {
+      "name": "moon_seed_wrong_format",
+      "value": "Moon Seed has wrong format!"
+    },
+    {
+      "name": "moon_orbit_exist",
+      "value": "Moon Orbit information exists!"
+    },
+    {
+      "name": "moon_orbit_add_success",
+      "value": "Moon orbit added successfully."
+    },
+    {
+      "name": "moon_orbit_delete_success",
+      "value": "Moon orbit deleted successfully. Disconnect & reconnect for this setting to take effect."
+    },
+    {
+      "name": "network_connected",
+      "value": "Connected"
+    },
+    {
+      "name": "connected_to_network",
+      "value": "Connected to %s"
+    },
+    {
+      "name": "network_detail",
+      "value": "Network Detail"
+    }
+  ]
+}

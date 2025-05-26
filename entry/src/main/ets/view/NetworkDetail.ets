@@ -3,6 +3,7 @@ import { Network, NetworkDetails } from "../common/entities/Network"
 import { ConvertInfo } from "../common/utils/ConvertNetworkDetails"
 import { theListItem } from "../components/ListItem"
 import TopBuilder from "../components/TopBuilder"
+import ZeroTierViewModel from "../service/ZeroTierViewModel"
 
 @Component
 export struct NetworkDetail {
@@ -15,8 +16,9 @@ export struct NetworkDetail {
   async aboutToAppear(): Promise<void> {
     this.onNetworkChange()
   }
-  onNetworkChange(){
-    this.networkDetail = ConvertInfo(this.currentViewNetwork, undefined)
+  async onNetworkChange(){
+    let network = await ZeroTierViewModel.getNetworkConfig(this.currentViewNetwork)
+    this.networkDetail = await ConvertInfo(this.currentViewNetwork, network, getContext(this))
   }
   build() {
     Navigation(this.netPageStack) {

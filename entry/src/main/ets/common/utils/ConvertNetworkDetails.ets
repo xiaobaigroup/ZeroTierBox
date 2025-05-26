@@ -2,15 +2,15 @@ import { Network } from '../../model/NetworkConfig';
 import { VirtualNetworkConfig } from '../../sdk/VirtualNetworkConfig';
 import {  NetworkDetails } from '../entities/Network';
 
-export function ConvertInfo(item: Network, virtualConfig: VirtualNetworkConfig | undefined): NetworkDetails[] {
+export async  function ConvertInfo(item: Network, virtualConfig: VirtualNetworkConfig | undefined, context: Context): Promise<NetworkDetails[]> {
   let ips: NetworkDetails[] = (virtualConfig?.assignedAddresses ?? []).map(d => {
-    return ({ title: '内网ip', value: d}) as NetworkDetails
+    return ({ title: '内网ip', value: d.address}) as NetworkDetails
   });
   const Info: NetworkDetails[] = [
     { title: '网络名称', value: virtualConfig?.name ?? '未知'},
     { title: '网络ID', value: item.networkId },
-    { title: '状态', value: virtualConfig?.getStatus() ?? '尚未连接' },
-    { title: '网络类型', value: virtualConfig?.getType() ?? '' },
+    { title: '状态', value: await VirtualNetworkConfig.GetStatus(context,virtualConfig) ?? '尚未连接' },
+    { title: '网络类型', value: await VirtualNetworkConfig.GetType(context, virtualConfig) ?? '' },
     ...ips,
     { title: 'MAC地址', value: virtualConfig?.mac ?? ''},
     { title: 'MTU', value: virtualConfig?.mtu ?? ''},

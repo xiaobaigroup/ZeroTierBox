@@ -5,6 +5,8 @@
   "main": "",
   "author": "",
   "license": "",
-  "dependencies": {}
+  "dependencies": {
+    "libzerotier.so": "file:./src/main/cpp/libzerotier"
+  }
 }
 

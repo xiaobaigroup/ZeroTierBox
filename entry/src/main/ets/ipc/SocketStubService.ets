@@ -91,7 +91,7 @@ export class  SocketStubService{
   async startVpn(networkId:string, changed:(status: number, networkId: string)=>void){
     libzerotier.StartNetwork(networkId, (key, value)=>{
       console.log("StartNetwork ", key, JSON.stringify(value))
-      ZeroTierViewModel.updateNetwork(networkId, value["networkName"])
+      //ZeroTierViewModel.addOrUpdateNetwork(networkId, value["networkName"])
       changed(value["networkStatus"], networkId)
       if (value["changed"]){
         VpnService.StartVpn(this.context, value["tunnelConfig"], value["udpFd"]).then((tunFd: number)=>{

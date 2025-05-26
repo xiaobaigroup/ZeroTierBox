@@ -3,7 +3,8 @@ import {  RpcResult, ZeroTierRpcType } from './RpcRequest';
 import { JSON, util } from '@kit.ArkTS';
 import { common } from '@kit.AbilityKit';
 import { promptAction } from '@kit.ArkUI';
-import { VirtualNetworkConfig } from '../sdk/VirtualNetworkConfig';
+import { ShowNetworkStatus, VirtualNetworkConfig } from '../sdk/VirtualNetworkConfig';
+
 
 
 export class  SocketProxyService {
@@ -12,10 +13,12 @@ export class  SocketProxyService {
     this.context = context
   }
 
-  async startClash(networkId: string, changed: (status: number, networkId: string)=>void):Promise<boolean>{
-    await this.callbackRequest(ZeroTierRpcType.StartNetwork, [networkId], (result: string)=>{
+  async startNetwork(networkId: string, callback:() => void):Promise<boolean>{
+    await this.callbackRequest(ZeroTierRpcType.StartNetwork, [networkId], async (result: string)=>{
       const json = JSON.parse(result) as RpcResult
-      changed(json["result"] as number, networkId)
+      const message = await ShowNetworkStatus(this.context!, json["result"] as number)
+      callback()
+      promptAction.showToast({message:  message?.replace("%1$s", networkId), duration: 2000})
     })
     return true
   }
@@ -26,14 +29,19 @@ export class  SocketProxyService {
     })
     return true
   }
-  async stopClash(networkId: string): Promise<boolean>{
+  async stopNetwork(networkId: string): Promise<boolean>{
     let json = await this.sendMessageRequest(ZeroTierRpcType.StopNetWork, [networkId])
     return json as boolean
   }
-  async getNetworkConfig(networkId: string): Promise<VirtualNetworkConfig>{
-    let json = await this.sendMessageRequest(ZeroTierRpcType.GetNetworkConfig, [networkId])
-    console.log("GetNetworkConfig: ", json);
-    return JSON.parse(json as string) as VirtualNetworkConfig
+  async getNetworkConfig(networkId: string): Promise<VirtualNetworkConfig | undefined>{
+    try {
+      let json = await this.sendMessageRequest(ZeroTierRpcType.GetNetworkConfig, [networkId])
+      console.log("GetNetworkConfig: ", json);
+      return JSON.parse(json as string) as VirtualNetworkConfig
+    }catch (e) {
+      promptAction.showToast({message: e.message})
+      return;
+    }
   }
   async orbit(moonWorldId: string, moonSeed: string): Promise<number>{
     let json = await this.sendMessageRequest(ZeroTierRpcType.Orbit, [moonWorldId, moonSeed])

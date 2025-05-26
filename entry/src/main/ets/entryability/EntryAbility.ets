@@ -5,6 +5,7 @@ import { AppState } from './AppState';
 import { BusinessError, settings } from '@kit.BasicServicesKit';
 import { deviceInfo } from '@kit.BasicServicesKit';
 import ZeroTierViewModel from '../service/ZeroTierViewModel';
+import { vpnExtension } from '@kit.NetworkKit';
 
 const DOMAIN = 0x0000;
 
@@ -32,6 +33,13 @@ export default class EntryAbility extends UIAbility {
     }
 
     windowStage.loadContent('pages/Index', async (err) => {
+
+      vpnExtension.startVpnExtensionAbility({
+        deviceId: "",
+        bundleName: "org.xbgroup.zerotierbox",
+        abilityName: "ZeroTierVpnAbility",
+      })
+
       if (err.code) {
         hilog.error(DOMAIN, 'testTag', 'Failed to load the content. Cause: %{public}s', JSON.stringify(err));
         return;

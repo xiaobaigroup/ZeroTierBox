@@ -6,7 +6,7 @@ target="aarch64"  # 可选值：x86_64, aarch64
 outdir="arm64-v8a"  # 可选值：x86_64, arm64-v8a
 
 # 设置 OHOS_NATIVE_HOME
-OHOS_NATIVE_HOME="/Volumes/MacintoshHD2/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/native"
+OHOS_NATIVE_HOME="/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/native"
 
 # 基础编译标志
 BASE_FLAGS="-Wno-error --sysroot=$OHOS_NATIVE_HOME/sysroot -fdata-sections -D__MUSL__ -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -fno-addrsig -Wa,--noexecstack -fPIC"
@@ -33,7 +33,7 @@ sourceFile="./native"
 outputFile="libzerotier.so"
 
 # 构建命令，生成共享库
-/Users/fiber/git/golang_go/bin/go build -tlsmodegd  -buildmode c-shared -tags "ohos"  -o $outputFile $sourceFile
+/Users/xiaobai/git/go-ohos/bin/go build -tlsmodegd  -buildmode c-shared -tags "ohos"  -o $outputFile $sourceFile
 
 # 检查编译结果
 if [ -f "$outputFile" ]; then
@@ -43,4 +43,4 @@ else
 fi
 
 # 复制生成的 .so 文件到指定目录
-cp -f "$outputFile" "$PWD/../../../libs/$outdir/$outputFile"
+cp -f "$outputFile" "$PWD/../../libs/$outdir/$outputFile"

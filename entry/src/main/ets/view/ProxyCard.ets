@@ -1,12 +1,14 @@
 import { Network } from "../common/entities/Network"
 import { getColorForLatency } from "../common/utils/GetLatencyColor"
+import ZeroTierViewModel from "../service/ZeroTierViewModel"
 
 @Component
 export struct ProxyCard {
   @State latency: number = 0
   @Consume currentViewNetwork: Network
   @Consume('icon_emphasize') icon_emphasize: ResourceColor
-
+  @State vpnStarted: boolean = false
+  @State vpnStarting: boolean = false
   build() {
     Column() {
       Row() {
@@ -54,14 +56,32 @@ export struct ProxyCard {
           .fontColor(getColorForLatency(this.latency ?? 0))
           .id("latency")
         Blank()
+        if(this.vpnStarting){
+          LoadingProgress()
+            .width(96)
+            .height(40)
+        }else{
+          Button(!this.vpnStarted ? '开启代理': '停止代理')
+            .width(96)
+            .height(40)
+            .fontColor(this.icon_emphasize)
+            .fontSize(16)
+            .backgroundColor($r('app.color.home_card_background'))
+            .id("buttton-proxy")
+            .onClick(()=>{
+              if(this.vpnStarted){
+                ZeroTierViewModel.stopNetwork(this.currentViewNetwork)
+              }else {
+                this.vpnStarting = true
+                ZeroTierViewModel.startNetwork(this.currentViewNetwork,()=>{
+                  this.vpnStarting = false
+                })
+              }
+              this.vpnStarted = !this.vpnStarted
+            })
+        }
         // 开启按钮
-        Button('开启代理')
-          .width(96)
-          .height(40)
-          .fontColor(this.icon_emphasize)
-          .fontSize(16)
-          .backgroundColor($r('app.color.home_card_background'))
-          .id("buttton-proxy")
+
       }.width('100%')
     }
     .padding(14)
