@@ -1,0 +1,7 @@
+{
+    "files.associations": {
+        "types.h": "c",
+        "stdbool.h": "c"
+    },
+    "editor.formatOnSave": true
+}

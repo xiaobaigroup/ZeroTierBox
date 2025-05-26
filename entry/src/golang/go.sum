@@ -1,0 +1,13 @@
+github.com/3andne/restls-client-go v0.1.6 h1:tRx/YilqW7iHpgmEL4E1D8dAsuB0tFF3uvncS+B6I08=
+github.com/Kr328/tun2socket v0.0.0-20230614191318-dddbfaa28112 h1:t5G3bbYkAATSwz6T1lpnu/13Nhld820vlly59ed8gEE=
+github.com/Kr328/tun2socket v0.0.0-20230614191318-dddbfaa28112/go.mod h1:OiXWFyELCxLtcGoZmRzq9gDYs1QSlJ6FsQ83G9wYGeM=
+github.com/likuai2010/ohos-napi v1.0.0 h1:R3nEX6hCf8X9ZW84M157Pd9f2G9MZkxVe0yxADDzO9o=
+github.com/likuai2010/ohos-napi v1.0.0/go.mod h1:aX3Mgpq4VaUh1RDiPXnd96hWapBGfolcHidGlaeDfV4=
+github.com/likuai2010/ohos-napi v1.0.1 h1:5HDSqkIk52iyHj0fhToDn/lDE4o2HT6UNObk55Abre4=
+github.com/likuai2010/ohos-napi v1.0.1/go.mod h1:aX3Mgpq4VaUh1RDiPXnd96hWapBGfolcHidGlaeDfV4=
+github.com/likuai2010/ohos-napi v1.0.2 h1:1jABPhQhwcQ/YNLjyPfXhNjJmYRPMAE4mP3J0au33pc=
+github.com/likuai2010/ohos-napi v1.0.2/go.mod h1:aX3Mgpq4VaUh1RDiPXnd96hWapBGfolcHidGlaeDfV4=
+github.com/likuai2010/ohos-napi v1.0.3 h1:5FJqvtAP0vv86ZLSDiJPdtj+9p/0VFy2kTMOqGYjJLM=
+github.com/likuai2010/ohos-napi v1.0.3/go.mod h1:aX3Mgpq4VaUh1RDiPXnd96hWapBGfolcHidGlaeDfV4=
+golang.org/x/sys v0.9.0 h1:KS/R3tvhPqvJvwcKfnBHJwwthS11LRhmM5D59eEXa0s=
+golang.org/x/sys v0.9.0/go.mod h1:oPkhp1MJrh7nUepCBck5+mAzfO9JrbApNNgaTdGDITg=
