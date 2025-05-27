@@ -10,8 +10,11 @@ import "C"
 import (
 	"fmt"
 	"log"
+	"net"
 	"sync"
 	"unsafe"
+
+	"github.com/xiaobai/zeroTier/native/utils"
 )
 
 type Status struct {
@@ -24,35 +27,36 @@ type Status struct {
 type PhysicalPath struct {
 	lastSend    uint64
 	lastReceive uint64
-	perferred   bool
+	Address     *AssignedAddress `json:"address"`
+	Perferred   bool             `json:"perferred"`
 }
 type Peer struct {
 	/**
 	 * ZeroTier address (40 bits)
 	 */
-	Address uint64
+	Address string `json:"address"`
 
 	/**
 	 * Remote major version or -1 if not known
 	 */
-	VersionMajor int
+	VersionMajor int `json:"versionMajor"`
 
 	/**
 	 * Remote minor version or -1 if not known
 	 */
-	VersionMinor int
+	VersionMinor int `json:"versionMinor"`
 
 	/**
 	 * Remote revision or -1 if not known
 	 */
-	VersionRev int
+	VersionRev int `json:"versionRev"`
 
 	/**
 	 * Last measured latency in milliseconds or -1 if unknown
 	 */
-	latency int
+	Latency int `json:"latency"`
 
-	Role int
+	Role int `json:"role"`
 
 	/**
 	 * Whether a multi-link bond has formed
@@ -64,7 +68,7 @@ type Peer struct {
 	numTotalLinks  int
 	customBondName string
 	PathCount      int
-	Paths          []PhysicalPath
+	Paths          []PhysicalPath `json:"paths"`
 }
 
 var nodeMap map[int64]*Node = make(map[int64]*Node)
@@ -88,8 +92,11 @@ func Zt_Init(node *Node) int {
 func findZTNode(nodeId int64) unsafe.Pointer {
 	nodeMapMutex.Lock()
 	defer nodeMapMutex.Unlock()
-	ztNode := nodeMap[nodeId].ztRef
-	return ztNode
+	if nodeMap[nodeId] != nil {
+		ztNode := nodeMap[nodeId].ztRef
+		return ztNode
+	}
+	return nil
 }
 func findNode(nodeId int64) *Node {
 	ztNode := nodeMap[nodeId]
@@ -142,6 +149,9 @@ func (n *Node) Version() *Version {
 }
 func (n *Node) Peers() []Peer {
 	node := findZTNode(n.nodeId)
+	if node == nil {
+		return make([]Peer, 0)
+	}
 	peerList := C.ZT_Node_peers(node)
 	count := int(peerList.peerCount)
 	peers := (*[256]C.ZT_Peer)(unsafe.Pointer(peerList.peers))[:]
@@ -151,25 +161,38 @@ func (n *Node) Peers() []Peer {
 		pathCount := int(zp.pathCount)
 		paths := make([]PhysicalPath, pathCount)
 		for j := 0; j < pathCount; j++ {
+			ip := newInetAddress(&zp.paths[j].address)
 			paths[j] = PhysicalPath{
+				Address:     ip,
 				lastSend:    uint64(zp.paths[j].lastSend),
 				lastReceive: uint64(zp.paths[j].lastReceive),
-				perferred:   int(zp.paths[j].preferred) != 0,
+				Perferred:   int(zp.paths[j].preferred) != 0,
 			}
 		}
 
 		array[i] = Peer{
-			Address:      uint64(zp.address),
+			Address:      utils.AddressToHex(int64(zp.address)),
 			VersionMajor: int(zp.versionMajor),
 			VersionMinor: int(zp.versionMinor),
 			VersionRev:   int(zp.versionRev),
 			Role:         int(zp.role),
+			Latency:      int(zp.latency),
 			PathCount:    pathCount,
 			Paths:        paths,
 		}
 	}
 
 	return array
+}
+
+func ip6ZoneToString(zone uint32) string {
+	if zone == 0 {
+		return ""
+	}
+	if ifi, err := net.InterfaceByIndex(int(zone)); err == nil {
+		return ifi.Name
+	}
+	return fmt.Sprintf("%d", zone)
 }
 func (n *Node) Join(nwid int64) ResultCode {
 	node := findZTNode(n.nodeId)

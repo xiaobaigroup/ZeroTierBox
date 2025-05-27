@@ -1,4 +1,5 @@
 import { Context } from "@ohos.arkui.UIContext";
+import { IpAddress } from "./VirtualNetworkDNS";
 
 
 enum VirtualNetworkConfigOperation {
@@ -95,10 +96,7 @@ export async function  GetNetworkStatus(context: Context, status: number){
   return message;
 }
 
-export interface IpAddress{
-  address: string
-  port: number
-}
+
 export class VirtualNetworkConfig {
   private readonly nwid: number;
   readonly mac: number;

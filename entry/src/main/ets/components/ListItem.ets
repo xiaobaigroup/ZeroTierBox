@@ -7,11 +7,11 @@ export struct theListItem {
   @State tips: string = ''
   @State title: string = ''
   @Prop isOn: boolean = false
-  @State subtitle: string = ''
-  @State subtitle1: string = ''
-  @State subtitle2: string = ''
-  @State subtitle3: string = ''
-  @State subtitle4: string = ''
+  @State subtitle: ResourceStr = ''
+  @State subtitle1: ResourceStr = ''
+  @State subtitle2: ResourceStr = ''
+  @State subtitle3: ResourceStr = ''
+  @State subtitle4: ResourceStr = ''
   @State isSkip: boolean = false
   @State currentRadio: string = ''
   @State isToggle: boolean = false

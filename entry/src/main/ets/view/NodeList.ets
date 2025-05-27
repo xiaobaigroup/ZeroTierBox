@@ -3,22 +3,33 @@ import { netNavInfo } from "../common/entities/NavInfo"
 import { Node } from "../common/entities/Node"
 import { theListItem } from "../components/ListItem"
 import TopBuilder from "../components/TopBuilder"
+import { Peer } from "../model/Peer"
+import ZeroTierViewModel from "../service/ZeroTierViewModel"
+
+function peerRoleToString(role: number) : ResourceStr {
+  switch (role) {
+    case 2:
+      return $r("app.string.peer_role_planet");
+    case 0:
+      return  $r("app.string.peer_role_leaf");
+    case 1:
+      return $r("app.string.peer_role_moon");
+  }
+  return ""
+}
 
 @Component
 export struct NodeList {
 
-  @State NodeList: Node[] = [
-    {
-      address: '地址',
-      type: 'root',
-      client_version: '1.2.33',
-      delay: 36,
-      comm_path: 'xxxx'
-    },
+  @State NodeList: Peer[] = [
+
   ]
   @State isNavBar: boolean = true
   // 应用窗口的高度
   @StorageProp('windowHeight') windowHeight: number = 0
+  async aboutToAppear() {
+    this.NodeList = await ZeroTierViewModel.fetchPeers()
+  }
 
   build() {
     Column() {
@@ -28,18 +39,18 @@ export struct NodeList {
         showBackButton: false,
       })
       List({space: 7}) {
-        ForEach(this.NodeList, (item: Node) => {
+        ForEach(this.NodeList, (item: Peer) => {
           ListItem() {
             theListItem({
-              title: item.address,
-              subtitle: `配置文件：${item.type == 'root' ? '根服务器' : 'Moon中转'}`,
-              subtitle1: item.client_version,
-              subtitle2: `${item.delay}ms`,
-              subtitle3: item.comm_path
+              title: item.address.toString(),
+              subtitle: peerRoleToString(item.role),
+              subtitle1: `${item.versionMajor}:${item.versionMinor}:${item.versionRev}`,
+              subtitle2: `${item.latency}ms`,
+              subtitle3: item.paths?.find((p)=>p.perferred)?.address?.address ?? $r("app.string.peer_relay")
             })
           }.borderRadius(20)
           .backgroundColor($r('app.color.container_background'))
-        }, (item: Node) => `${item.address}${Date.now()}`)
+        }, (item: Node) => `${item.address}`)
       }
       .margin({top: 5})
       .contentEndOffset(56)

@@ -14,6 +14,9 @@ func MacAddressToString(mac int64) string {
 func NetworkIdToString(networkId int64) string {
 	return fmt.Sprintf("%016x", networkId)
 }
+func AddressToHex(networkId int64) string {
+	return fmt.Sprintf("%16x", networkId)
+}
 func AddressToString(address int64) string {
 	return fmt.Sprintf("%010x", address)
 }

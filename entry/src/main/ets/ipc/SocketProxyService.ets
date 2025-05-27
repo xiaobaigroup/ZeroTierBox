@@ -3,8 +3,8 @@ import {  RpcResult, ZeroTierRpcType } from './RpcRequest';
 import { JSON, util } from '@kit.ArkTS';
 import { common } from '@kit.AbilityKit';
 import { promptAction } from '@kit.ArkUI';
-import { ShowNetworkStatus, VirtualNetworkConfig } from '../sdk/VirtualNetworkConfig';
-
+import { ShowNetworkStatus, VirtualNetworkConfig, VirtualNetworkStatus } from '../sdk/VirtualNetworkConfig';
+import { Peer } from '../model/Peer';
 
 
 export class  SocketProxyService {
@@ -13,11 +13,16 @@ export class  SocketProxyService {
     this.context = context
   }
 
-  async startNetwork(networkId: string, callback:() => void):Promise<boolean>{
+  async startNetwork(networkId: string, callback:(result: boolean) => void):Promise<boolean>{
     await this.callbackRequest(ZeroTierRpcType.StartNetwork, [networkId], async (result: string)=>{
       const json = JSON.parse(result) as RpcResult
       const message = await ShowNetworkStatus(this.context!, json["result"] as number)
-      callback()
+      if (json["result"] == VirtualNetworkStatus.NETWORK_STATUS_OK){
+        callback(true)
+      } else {
+        callback(false)
+      }
+
       promptAction.showToast({message:  message?.replace("%1$s", networkId), duration: 2000})
     })
     return true
@@ -47,10 +52,9 @@ export class  SocketProxyService {
     let json = await this.sendMessageRequest(ZeroTierRpcType.Orbit, [moonWorldId, moonSeed])
     return json as number
   }
-  async getPeers(): Promise<string>{
+  async getPeers(): Promise<Peer[]>{
     let json = await this.sendMessageRequest(ZeroTierRpcType.GetPeers, [])
-    console.log("getPeers: ", json);
-    return json as string
+    return JSON.parse(json as string) as Peer[]
   }
   async getNodeStatus(nodeId: string): Promise<number>{
     let json = await this.sendMessageRequest(ZeroTierRpcType.GetNodeStatus, [nodeId])

@@ -4,6 +4,7 @@ import { MoonOrbit, MoonOrbitRepo } from "../repos/MoonOrbitRepo";
 import { NetworkRepo } from "../repos/NetworkRepo";
 import { Context } from "@kit.AbilityKit";
 import { VirtualNetworkConfig } from "../sdk/VirtualNetworkConfig";
+import { JSON } from "@kit.ArkTS";
 
 
 export class ZeroTierViewModel{
@@ -17,7 +18,12 @@ export class ZeroTierViewModel{
     await this.moonOrbitRepo.init(this.networkRepo.store)
   }
   startNetwork(net: Network, callback:()=>void){
-    SocketProxyService.startNetwork(net.networkId, callback)
+    SocketProxyService.startNetwork(net.networkId, (res)=>{
+      callback()
+      if(res){
+        this.orbitNetworks()
+      }
+    })
   }
   stopNetwork(net: Network){
     SocketProxyService.stopNetwork(net.networkId)
@@ -32,15 +38,26 @@ export class ZeroTierViewModel{
   fetchMoonOrbitList(){
     return this.moonOrbitRepo.queryAll()
   }
+  async fetchPeers(){
+   return await SocketProxyService.getPeers()
+  }
   async addOrUpdateNetwork(net: Network){
      await this.networkRepo.addOrUpdate(net)
   }
-  async addOrUpdateMoonOrbit(net: MoonOrbit){
-    await this.moonOrbitRepo.addOrUpdate(net)
+  async addOrUpdateMoonOrbit(moon: MoonOrbit){
+    await this.moonOrbitRepo.addOrUpdate(moon)
+    await SocketProxyService.orbit(moon.moonWorldId, moon.moonSeed)
   }
   async delNetwork(net: Network){
     await this.networkRepo.delete(net.networkId)
   }
+  async orbitNetworks(){
+    let moonList = await this.fetchMoonOrbitList()
+    for (let moon of moonList){
+      await SocketProxyService.orbit(moon.moonWorldId, moon.moonSeed)
+    }
+  }
+
   async delMoonOrbit(net: MoonOrbit){
     await this.moonOrbitRepo.delete(net.moonWorldId)
   }
