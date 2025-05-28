@@ -8,6 +8,7 @@ import { BusinessError, emitter } from "@kit.BasicServicesKit"
 import ZeroTierViewModel from "../service/ZeroTierViewModel"
 import { MoonOrbit } from "../repos/MoonOrbitRepo"
 import { EventIds } from "../common/EventConstants"
+import { FileUtils } from "../common/FileUtils"
 
 
 // 系统路由
@@ -81,6 +82,9 @@ export struct EditMoon {
                       // 从URL
                     } else {
                       this.moonInfo.fromFile = true
+                      FileUtils.openFile(getContext(this)).then((f)=>{
+                          ZeroTierViewModel.loadMoonFile(f)
+                      })
                       // 从文件
                     }
                   })
