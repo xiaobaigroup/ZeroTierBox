@@ -12,7 +12,10 @@ export class  SocketProxyService {
   init(context: common.Context) {
     this.context = context
   }
-
+  async updateZTConfig(filePath: string, route: boolean, ipv6: boolean, custom: boolean): Promise<number>{
+    let json = await this.sendMessageRequest(ZeroTierRpcType.UpdateZTConfig, [filePath, route, ipv6, custom])
+    return json as number
+  }
   async startNetwork(networkId: string, callback:(result: boolean) => void):Promise<boolean>{
     await this.callbackRequest(ZeroTierRpcType.StartNetwork, [networkId], async (result: string)=>{
       const json = JSON.parse(result) as RpcResult

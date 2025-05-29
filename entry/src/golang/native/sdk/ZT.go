@@ -276,12 +276,12 @@ func (n *Node) NetworkConfig(nwid int64) *VirtualNetworkConfig {
 	C.ZT_Node_freeQueryResult(node, unsafe.Pointer(vnetConfig))
 	return vnet
 }
-func (n *Node) Orbit(id, in_moonWorldId, in_moonSeed int64) ResultCode {
+func (n *Node) Orbit(in_moonWorldId, in_moonSeed int64) ResultCode {
 	node := findZTNode(n.nodeId)
 	rc := C.ZT_Node_orbit(node, nil, C.uint64_t(in_moonWorldId), C.uint64_t(in_moonSeed))
 	return RESULT_OK.FromInt(int(rc))
 }
-func (n *Node) Deorbit(id, in_moonWorldId int64) ResultCode {
+func (n *Node) Deorbit(in_moonWorldId int64) ResultCode {
 	node := findZTNode(n.nodeId)
 	rc := C.ZT_Node_deorbit(node, nil, C.uint64_t(in_moonWorldId))
 	return RESULT_OK.FromInt(int(rc))

@@ -13,7 +13,6 @@ const (
 )
 
 type UdpConn struct {
-	node        *sdk.Node
 	fd          int
 	udp         *net.UDPConn
 	ztService   *ZeroTierOneService
@@ -49,7 +48,7 @@ func (u *UdpConn) Start() {
 		if n > 0 {
 			bArr2 := bArr[:n]
 			log.Println(UdpConnTAG, "Got", n, "Bytes From: ", remoteAddr)
-			processWirePacket := u.node.ProcessWirePacket(time.Now().UnixMilli(), -1, sdk.AssignedAddress{
+			processWirePacket := u.ztService.GetNode().ProcessWirePacket(time.Now().UnixMilli(), -1, sdk.AssignedAddress{
 				Address: remoteAddr.IP,
 				Port:    remoteAddr.Port,
 			}, bArr2, jArr)

@@ -32,6 +32,11 @@ export class  SocketStubService{
     }
     else {
       switch (code){
+        case ZeroTierRpcType.UpdateZTConfig : {
+          libzerotier.UpdateZeroTier(params[0] as string,params[1] as boolean, params[2] as boolean,params[3] as boolean)
+          this.sendClient(client, JSON.stringify({result: true}))
+          break;
+        }
         case ZeroTierRpcType.StopNetWork : {
           this.stopVpn(params[0] as string)
           this.sendClient(client, JSON.stringify({result: true}))
@@ -40,6 +45,15 @@ export class  SocketStubService{
         case ZeroTierRpcType.GetPeers : {
           try {
             const config = libzerotier.GetPeers()
+            this.sendClient(client, JSON.stringify({result: config}))
+          } catch (e) {
+            this.sendClient(client, JSON.stringify({result: "", error: e.message}))
+          }
+          break;
+        }
+        case ZeroTierRpcType.Orbit :{
+          try {
+            const config = libzerotier.Orbit(params[0] as string, params[1] as string)
             this.sendClient(client, JSON.stringify({result: config}))
           } catch (e) {
             this.sendClient(client, JSON.stringify({result: "", error: e.message}))

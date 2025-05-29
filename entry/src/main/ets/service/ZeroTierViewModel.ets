@@ -7,8 +7,8 @@ import { VirtualNetworkConfig } from "../sdk/VirtualNetworkConfig";
 import { promptAction } from "@kit.ArkUI";
 import { fileIo } from "@kit.CoreFileKit";
 import { Constants } from "../common/Constans";
-import { util } from "@kit.ArkTS";
 import { uint8ArrayToHex } from "../common/FileUtils";
+import { ZTConfig } from "./Config";
 
 const  MOON_FILE_HEADER = new Uint8Array([0x7f])
 const  PLANET_FILE_HEADER = new Uint8Array([0x01])
@@ -16,8 +16,8 @@ const  PLANET_FILE_HEADER = new Uint8Array([0x01])
 export class ZeroTierViewModel{
   networkRepo = new NetworkRepo()
   moonOrbitRepo = new MoonOrbitRepo()
-  context?: Context = undefined
-
+  context?: Context
+  currentNetwork?: Network
   async init(context: Context){
     this.context = context
     SocketProxyService.init(context)
@@ -25,6 +25,8 @@ export class ZeroTierViewModel{
     await this.moonOrbitRepo.init(this.networkRepo.store)
   }
   startNetwork(net: Network, callback:()=>void){
+    this.currentNetwork = net
+    this.updateZt()
     SocketProxyService.startNetwork(net.networkId, (res)=>{
       callback()
       if(res){
@@ -38,7 +40,10 @@ export class ZeroTierViewModel{
   getNetworkConfig(net: Network): Promise<VirtualNetworkConfig | undefined>{
     return SocketProxyService.getNetworkConfig(net.networkId);
   }
-
+  updateZt(){
+    const ztConfig = AppStorage.get<ZTConfig>("ztConfig") ?? new ZTConfig()
+    SocketProxyService.updateZTConfig(this.context!.filesDir, this.currentNetwork?.networkConfig?.routeViaZeroTier ?? false, ztConfig.disableIPv6, ztConfig.customPlanet )
+  }
   fetchNetworkList(){
     return this.networkRepo.queryAll()
   }
@@ -65,12 +70,14 @@ export class ZeroTierViewModel{
       return
     }
     if(moon.fromFile){
-      // File dest = new File(requireActivity().getFilesDir(),
-      //   String.format(MoonOrbit.MOON_FILE_PATH, moonWorldId));
-      // if (!FileUtil.tempFile(requireContext()).renameTo(dest)) {
-      //   Toast.makeText(getContext(), R.string.cannot_open_moon, Toast.LENGTH_LONG).show();
-      // }
-      // FileUtil.clearTempFile(requireContext());
+      const file =  moon.cacheFilePath(this.context!)
+      const temp =  moon.tempFilePath(this.context!)
+      try {
+        await fileIo.moveFile(temp, file)
+      }catch (e) {
+        const message = await this.context!.resourceManager.getStringValue($r("app.string.cannot_open_moon"))
+        promptAction.showToast({message: message})
+      }
     }
     await this.moonOrbitRepo.addOrUpdate(moon)
     const message = await this.context!.resourceManager.getStringValue($r("app.string.moon_orbit_add_success"))
@@ -112,13 +119,12 @@ export class ZeroTierViewModel{
     const temp =  this.context!.filesDir +"/"+ Constants.FILE_TEMP
     await fileIo.copyFile(file, temp)
     try {
-      const result = await this.checkTempMoonFile(temp)
+      const result = await this.dealTempPlanetFile()
       if (!result) {
         const message = await this.context!.resourceManager.getStringValue($r("app.string.planet_wrong_format"))
         promptAction.showToast({message: message})
         return;
       }
-      await this.dealTempPlanetFile()
       const message = await this.context!.resourceManager.getStringValue($r("app.string.set_planet_succ"))
       promptAction.showToast({message: message})
     }catch (e) {
@@ -137,7 +143,7 @@ export class ZeroTierViewModel{
       return false;
     }
     // 校验
-    if (buffer != PLANET_FILE_HEADER) {
+    if (buffer[0] != PLANET_FILE_HEADER[0]) {
       return false;
     }
     fileIo.moveFile(temp, this.context?.filesDir + "/"+ Constants.FILE_CUSTOM_PLANET)

@@ -62,13 +62,14 @@ export class VpnService{
     try {
       this.vpnConnection = vpnExtension.createVpnConnection(context as common.VpnExtensionContext);
       if (this.vpnConnection) {
+
         tunFd = await this.vpnConnection.create(config)
         await this.vpnConnection.protect(fd)
         console.log("VPNService", `获取tunFd: ${tunFd}`)
       }
       return tunFd;
     } catch (error) {
-      console.log("VPNService", `Vpn启动失败 ${error.message} => ${error.stack}` )
+      console.log("VPNService", `Vpn启动失败  ${error.message} => ${error.stack}` )
       this.vpnConnection?.destroy()
       return -1
     }

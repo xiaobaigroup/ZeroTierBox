@@ -4,14 +4,17 @@ import { SettingsList } from "../common/model/SettingsModel"
 import { ColumnFunctionDialog } from "../components/CustomDialog"
 import { theListItem } from "../components/ListItem"
 import TopBuilder from "../components/TopBuilder"
+import { ZTConfig } from "../service/Config"
 import ZeroTierViewModel from "../service/ZeroTierViewModel"
 
 @Component
 export struct Settings {
-
+  @StorageLink('ztConfig') ztConfig: ZTConfig = new ZTConfig()
   @State isNavBar: boolean = true
-  @State settingsList: SettingsData[] = SettingsList()
-
+  @State settingsList: SettingsData[] = []
+  async aboutToAppear() {
+    this.settingsList = SettingsList(this.ztConfig)
+  }
 
   build() {
     Flex({
@@ -33,9 +36,16 @@ export struct Settings {
                 title: item.title,
                 subtitle: item.subtitle,
                 isToggle: true,
-                isOn: false, // 需要替换
+                isOn: item.value, // 需要替换
                 onToggleChange: (isOn) => {
+                    if(item.title == "启动自定义Planet"){
+                      this.ztConfig.customPlanet = isOn
 
+                    }
+                    if(item.title == "禁用Ipv6"){
+                      this.ztConfig.disableIPv6 = isOn
+
+                    }
                 }
               }).width('100%')
                 .borderRadius(20)

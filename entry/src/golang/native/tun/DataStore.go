@@ -47,10 +47,10 @@ func (d *DataStore) OnDataStorePut(name string, buffer []byte, secure bool) int 
 	return 0
 }
 func (d *DataStore) OnDataStoreGet(name string, buffer []byte) int64 {
-	log.Println(DataStoreTAG, "Reading File: ", name)
 	if d.hookPlanetFile(name) {
 		name = constants.FILE_CUSTOM_PLANET
 	}
+	log.Println(DataStoreTAG, "OnDataStoreGet: ", name)
 	path := filepath.Join(d.fileDir, name)
 	if strings.Contains(name, "/") {
 		_, err := os.Stat(path)

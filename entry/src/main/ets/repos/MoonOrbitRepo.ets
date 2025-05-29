@@ -1,6 +1,9 @@
 import { relationalStore, ValuesBucket } from '@kit.ArkData'
 import { Context } from '@kit.AbilityKit';
 import fs from '@ohos.file.fs';
+import { Constants } from '../common/Constans';
+import { fileIo } from '@kit.CoreFileKit';
+import File from '@system.file';
 
 export class MoonOrbit{
   static MOON_FILE_PATH = "moons.d/%016x.moon";
@@ -13,13 +16,22 @@ export class MoonOrbit{
     this.moonSeed = seed
     this.fromFile = file
   }
+  cacheFilePath(context: Context): string{
+    if(!fileIo.accessSync(context.filesDir + "/moons.d", fileIo.AccessModeType.EXIST)){
+        fileIo.mkdir(context.filesDir + "/moons.d")
+    }
+    return context.filesDir + "/" + MoonOrbit.MOON_FILE_PATH.replace("%016x", this.moonWorldId).padStart(16, '0');
+  }
+  tempFilePath(context: Context): string{
+    return context.filesDir + "/" + Constants.FILE_TEMP;
+  }
   checkCacheFile(context:Context): boolean {
-    const moon = context.filesDir + MoonOrbit.MOON_FILE_PATH.replace("%016x", this.moonWorldId).padStart(16, '0')
+    const moon = this.cacheFilePath(context)
     this.cacheFile = fs.accessSync(moon, fs.AccessModeType.EXIST)
     return this.cacheFile
   }
   deleteCacheFile(context:Context): void {
-    const moon = context.filesDir + MoonOrbit.MOON_FILE_PATH.replace("%016x", this.moonWorldId).padStart(16, '0')
+    const moon = context.filesDir + "/" + MoonOrbit.MOON_FILE_PATH.replace("%016x", this.moonWorldId).padStart(16, '0')
     fs.unlink(moon)
   }
 }

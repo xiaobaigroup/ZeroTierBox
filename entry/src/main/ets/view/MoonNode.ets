@@ -22,6 +22,14 @@ export struct MoonNode {
     })
     emitter.emit({eventId: EventIds.FetchMoons})
   }
+  fileType(item: MoonOrbit){
+    if(item.fromFile){
+      return "外部文件"
+    }else {
+      return `${item.checkCacheFile(getContext(this)) ? '已缓存' : '等待获取'}`
+    }
+
+  }
   build() {
     Navigation(this.moonPageStack) {
       TopBuilder({
@@ -42,7 +50,7 @@ export struct MoonNode {
               theId: item.moonWorldId,
               theRadioGroup: 'Moon',
               currentRadio: this.currentMoonNode.moonWorldId,
-              subtitle1: `配置文件：${item.cacheFile ? '外部文件' : '内部文件'}`,
+              subtitle1: this.fileType(item),
               onRadioChange: (isChecked) => {
                 if (isChecked) {
                   this.currentMoonNode = item

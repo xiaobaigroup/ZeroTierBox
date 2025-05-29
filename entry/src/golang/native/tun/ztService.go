@@ -4,10 +4,8 @@ import (
 	"bytes"
 	"encoding/binary"
 	"encoding/json"
-	"fmt"
 	"log"
 	"net"
-	"net/http"
 	"reflect"
 	"time"
 
@@ -22,31 +20,6 @@ const (
 
 type Response struct {
 	Message string `json:"message"`
-}
-
-func helloHandler(w http.ResponseWriter, r *http.Request) {
-	// 设置响应头为 JSON 类型
-	w.Header().Set("Content-Type", "application/json")
-
-	// 创建一个响应对象
-	response := Response{
-		Message: "Hello, World!",
-	}
-
-	// 将响应对象转换为 JSON 并写入响应
-	err := json.NewEncoder(w).Encode(response)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-	}
-}
-func startHttp() {
-	http.HandleFunc("/", helloHandler) // 设置路由
-	port := "8080"
-	fmt.Printf("Starting server at http://localhost:%s\n", port)
-	// 启动 HTTP 服务器
-	if err := http.ListenAndServe(":"+port, nil); err != nil {
-		fmt.Println("Error starting server:", err)
-	}
 }
 
 type ZeroTierOneService struct {
@@ -69,45 +42,47 @@ func MakeZeroTierService() *ZeroTierOneService {
 		isRouteViaZeroTier:      false,
 		dataStore: &DataStore{
 			fileDir:      "/data/storage/el2/base/haps/entry/files",
-			customPlanet: false,
+			customPlanet: true,
 		},
+	}
+}
+func (z *ZeroTierOneService) UpdateZeroTierConfig(fileDir string, isRouteViaZeroTier, disableIPv6 bool, custom bool) {
+	z.disableIPv6 = disableIPv6
+	z.isRouteViaZeroTier = isRouteViaZeroTier
+	z.dataStore = &DataStore{
+		fileDir:      fileDir,
+		customPlanet: custom,
 	}
 }
 func (z *ZeroTierOneService) GetNode() *sdk.Node {
 	return z.node
 }
 
-// func handler(w http.ResponseWriter, r *http.Request) {
-// 	// 设置响应头
-// 	w.Header().Set("Content-Type", "text/plain")
-// 	// 向客户端写入响应
-// 	fmt.Fprintf(w, "Hello, World!")
-// }
-
 func (z *ZeroTierOneService) Start(networkId int64) int {
 
-	addr, err := net.ResolveUDPAddr("udp", ":9994")
-
-	conn, err := net.ListenUDP("udp", addr)
-	if err != nil {
-		log.Panic(ZeroTierTag, "Start", err)
-	}
-
-	file, err := conn.File()
-	if err != nil {
-		log.Panic(ZeroTierTag, "Start", err)
-	}
-	defer file.Close()
-	fd := file.Fd()
-	if z.node == nil {
-		z.node = sdk.MakeNode(time.Now().UnixMilli())
+	if z.udpCom == nil {
+		addr, err := net.ResolveUDPAddr("udp", ":9994")
+		conn, err := net.ListenUDP("udp", addr)
+		if err != nil {
+			log.Panic(ZeroTierTag, "Start", err)
+		}
+		file, err := conn.File()
+		if err != nil {
+			log.Panic(ZeroTierTag, "Start", err)
+		}
+		defer file.Close()
+		fd := file.Fd()
 		z.udpCom = &UdpConn{
 			interrupted: false,
 			fd:          int(fd),
 			udp:         conn,
 			ztService:   z,
-			node:        z.node,
 		}
+	}
+
+	if z.node == nil {
+		z.node = sdk.MakeNode(time.Now().UnixMilli())
+
 		z.tunTapAdapter = MakeTunTapAdapter(z, networkId, z.node)
 		result := z.node.NodeInit(z.dataStore, z.dataStore, z.udpCom, z, z.tunTapAdapter, z, nil)
 		if result == sdk.RESULT_OK {

@@ -19,5 +19,6 @@ export enum ZeroTierRpcType{
   GetPeers,
   GetNodeStatus,
   GetNetworkConfigs,
-  OnEvent
+  OnEvent,
+  UpdateZTConfig,
 }

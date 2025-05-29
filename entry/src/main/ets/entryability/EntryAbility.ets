@@ -6,6 +6,7 @@ import { BusinessError, settings } from '@kit.BasicServicesKit';
 import { deviceInfo } from '@kit.BasicServicesKit';
 import ZeroTierViewModel from '../service/ZeroTierViewModel';
 import { vpnExtension } from '@kit.NetworkKit';
+import { ZTConfig } from '../service/Config';
 
 const DOMAIN = 0x0000;
 
@@ -39,7 +40,7 @@ export default class EntryAbility extends UIAbility {
         bundleName: "org.xbgroup.zerotierbox",
         abilityName: "ZeroTierVpnAbility",
       })
-
+      await ZTConfig.init()
       if (err.code) {
         hilog.error(DOMAIN, 'testTag', 'Failed to load the content. Cause: %{public}s', JSON.stringify(err));
         return;
