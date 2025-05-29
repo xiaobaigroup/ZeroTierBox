@@ -45,6 +45,10 @@ func (u *UdpConn) Start() {
 		if err != nil {
 			log.Println(UdpConnTAG, "ReadFromUDP Error", remoteAddr, err)
 		}
+		if u.ztService.GetNode() == nil {
+			u.ztService.Shutdown()
+			break
+		}
 		if n > 0 {
 			bArr2 := bArr[:n]
 			log.Println(UdpConnTAG, "Got", n, "Bytes From: ", remoteAddr)
