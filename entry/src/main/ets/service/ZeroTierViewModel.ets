@@ -7,8 +7,9 @@ import { VirtualNetworkConfig } from "../sdk/VirtualNetworkConfig";
 import { promptAction } from "@kit.ArkUI";
 import { fileIo } from "@kit.CoreFileKit";
 import { Constants } from "../common/Constans";
-import { uint8ArrayToHex } from "../common/FileUtils";
 import { ZTConfig } from "./Config";
+import { util } from "@kit.ArkTS";
+import { uint8ArrayToHex } from "../common/utils/FileUtils";
 
 const  MOON_FILE_HEADER = new Uint8Array([0x7f])
 const  PLANET_FILE_HEADER = new Uint8Array([0x01])

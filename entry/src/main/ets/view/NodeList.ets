@@ -34,7 +34,7 @@ export struct NodeList {
   build() {
     Column() {
       TopBuilder({
-        title: '节点列表',
+        title: $r('app.string.menu_peers'),
         isNavBar: this.isNavBar,
         showBackButton: false,
       })

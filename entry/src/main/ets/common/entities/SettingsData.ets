@@ -1,13 +1,14 @@
 
 export class SettingsData {
-  styles: number;  // 样式 0为标题 1为开关 2为普通行
-  title: string;
-  subtitle: string;
-  value: boolean;
+  styles: number;  // 样式 0为标题 1为开关 2为菜单行 3为普通行
+  title: ResourceStr;
+  subtitle: ResourceStr;
+  options?: OptionItem[];
+  value: string | number | boolean = ''
   constructor(
     styles: number,
-    title: string,
-    subtitle: string,
+    title: ResourceStr,
+    subtitle: ResourceStr,
     value: boolean  = false
   )
   {
@@ -17,4 +18,14 @@ export class SettingsData {
     this.value = value
   }
 
+  bindOption(options: OptionItem[]){
+    this.options = options
+    return this
+  }
+
+}
+
+export interface OptionItem{
+  title: string | Resource
+  value: string | number | boolean
 }

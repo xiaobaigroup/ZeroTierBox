@@ -17,6 +17,7 @@ import { NodeList } from "./NodeList";
 import { emitter } from "@kit.BasicServicesKit";
 import { EventIds } from "../common/EventConstants";
 import { Settings } from "./Settings";
+import { getResourceString } from "../common/utils/ResourceStringUtil";
 
 
 @Component
@@ -117,7 +118,7 @@ export struct Home {
                       Column() {
                         theListItem({
                           title: item.networkName,
-                          subtitle: `网络ID：${item.networkId}`,
+                          subtitle: `${getResourceString($r('app.string.network'), this)}ID：${item.networkId}`,
                           theId: item.networkId,
                           theRadioGroup: 'Network',
                           isRowClick: true,

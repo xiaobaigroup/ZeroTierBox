@@ -23,14 +23,14 @@ export struct NetworkDetail {
   build() {
     Navigation(this.netPageStack) {
       TopBuilder({
-        title: '网络详情',
+        title: $r('app.string.network_detail'),
         isNavBar: this.isNavBar,
         showBackButton: false
       })
       Scroll() {
         Column() {
           // 表头
-          Text('信息')
+          Text($r('app.string.info'))
             .margin({ bottom: 7})
           ForEach(this.networkDetail, (item: NetworkDetails, index: number) => {
             Column() {
@@ -52,14 +52,14 @@ export struct NetworkDetail {
             })
           })
 
-          Text('操作')
+          Text($r('app.string.operation'))
             .margin({top: 7, bottom: 7})
 
           // 功能行
           Row() {
             // 编辑
             theListItem({
-              title: '编辑此网络',
+              title: $r('app.string.edit_network'),
               isSkip: true,
               isRowClick: true,
               onClickCheck: () => {

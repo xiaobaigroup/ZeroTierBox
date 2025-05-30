@@ -17,6 +17,10 @@
       "value": "#FFFFFFFF"
     },
     {
+      "name": "bar_background",
+      "value": "#FFFFFFFF"
+    },
+    {
       "name": "settings_icon",
       "value": "#99000000"
     },

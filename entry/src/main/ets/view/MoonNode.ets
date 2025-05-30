@@ -6,6 +6,7 @@ import { MoonOrbit } from "../repos/MoonOrbitRepo"
 import { emitter } from "@kit.BasicServicesKit"
 import { EventIds } from "../common/EventConstants"
 import ZeroTierViewModel from "../service/ZeroTierViewModel"
+import { getResourceString } from "../common/utils/ResourceStringUtil"
 
 @Component
 export struct MoonNode {
@@ -33,7 +34,7 @@ export struct MoonNode {
   build() {
     Navigation(this.moonPageStack) {
       TopBuilder({
-        title: 'Moon节点',
+        title: $r('app.string.moon_node'),
         isNavBar: this.isNavBar,
         showBackButton: false,
         showAddButton: !this.isNavBar,

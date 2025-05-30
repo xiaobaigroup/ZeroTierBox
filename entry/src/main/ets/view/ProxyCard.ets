@@ -32,7 +32,6 @@ export struct ProxyCard {
         Column() {
           Row({space: 5}) {
             Text()
-              // .fontSize(this.isLandscapePhone ? 12:this.SpeedfontSize12_14_14_16.value)
               .fontColor($r('sys.color.font_primary'))
               .textAlign(TextAlign.End)
             SymbolGlyph($r('sys.symbol.chevron_up'))
@@ -41,7 +40,6 @@ export struct ProxyCard {
 
           Row({space: 5}) {
             Text()
-              // .fontSize(this.isLandscapePhone ? 12:this.SpeedfontSize12_14_14_16.value)
               .fontColor($r('sys.color.font_primary'))
               .textAlign(TextAlign.End)
             SymbolGlyph($r('sys.symbol.chevron_down'))
@@ -60,9 +58,9 @@ export struct ProxyCard {
           LoadingProgress()
             .width(96)
             .height(40)
-        }else{
-          Button(!this.vpnStarted ? '开启代理': '停止代理')
-            .width(96)
+        } else {
+          // 开启按钮
+          Button(!this.vpnStarted ? $r('app.string.start') : $r('app.string.stop'))
             .height(40)
             .fontColor(this.icon_emphasize)
             .fontSize(16)
@@ -80,7 +78,6 @@ export struct ProxyCard {
               this.vpnStarted = !this.vpnStarted
             })
         }
-        // 开启按钮
 
       }.width('100%')
     }

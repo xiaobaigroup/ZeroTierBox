@@ -10,7 +10,27 @@
     },
     {
       "name": "EntryAbility_label",
-      "value": "ZeroTierBox"
+      "value": "ZerotierBox"
+    },
+    {
+      "name": "nothing_primary",
+      "value": "You haven't"
+    },
+    {
+      "name": "nothing_secondary",
+      "value": "Click \"+\" in the upper right corner to add"
+    },
+    {
+      "name": "network",
+      "value": "Network"
+    },
+    {
+      "name": "start",
+      "value": "Open Proxy"
+    },
+    {
+      "name": "app_name",
+      "value": "ZerotierBox"
     },
     {
       "name": "button_connect",
@@ -30,11 +50,19 @@
     },
     {
       "name": "default_route",
-      "value": "Route all traffic through ZeroTier. (Requires external configuration of the network)"
+      "value": "Route all traffic through ZeroTier. "
+    },
+    {
+      "name": "default_route_subtitle",
+      "value": "Requires external configuration of the network"
     },
     {
       "name": "delete_network",
-      "value": "Delete"
+      "value": "Delete this network"
+    },
+    {
+      "name": "delete_network_",
+      "value": "Delete this network ?"
     },
     {
       "name": "device_label",
@@ -77,8 +105,8 @@
       "value": "MAC:"
     },
     {
-      "name": "menu_join_network",
-      "value": "Add Network"
+      "name": "join_path",
+      "value": "Join Path"
     },
     {
       "name": "network_bridging",
@@ -102,7 +130,7 @@
     },
     {
       "name": "network_id",
-      "value": "Network ID:"
+      "value": "Network ID"
     },
     {
       "name": "network_id_string",
@@ -222,7 +250,7 @@
     },
     {
       "name": "preferences_general_start_on_boot",
-      "value": "Start ZeroTier Fix on Device Startup"
+      "value": "Start ZerotierBox on Device Startup"
     },
     {
       "name": "preferences_network",
@@ -258,7 +286,7 @@
     },
     {
       "name": "title_activity_zero_tier_one__main",
-      "value": "ZeroTier Fix"
+      "value": "ZerotierBox"
     },
     {
       "name": "use_custom_dns",
@@ -309,7 +337,7 @@
       "value": "Moon Orbit"
     },
     {
-      "name": "delete_moon_orbit",
+      "name": "delete",
       "value": "Delete"
     },
     {
@@ -359,6 +387,342 @@
     {
       "name": "network_detail",
       "value": "Network Detail"
+    },
+    {
+      "name": "peer_address",
+      "value": "Peer Address:"
+    },
+    {
+      "name": "peer_role",
+      "value": "Type:"
+    },
+    {
+      "name": "peer_client_version",
+      "value": "Client Version:"
+    },
+    {
+      "name": "peer_latency",
+      "value": "Latency:"
+    },
+    {
+      "name": "peer_preferred_path",
+      "value": "Communication Path:"
+    },
+    {
+      "name": "invalid_ipv4_dns",
+      "value": "Invalid IPv4 DNS address format"
+    },
+    {
+      "name": "invalid_ipv6_dns",
+      "value": "Invalid IPv6 DNS address format"
+    },
+    {
+      "name": "peer_no_connection",
+      "value": "No Connection"
+    },
+    {
+      "name": "peer_list",
+      "value": "Peer List"
+    },
+    {
+      "name": "peer_role_planet",
+      "value": "Planet (Root Server)"
+    },
+    {
+      "name": "peer_role_leaf",
+      "value": "Leaf Node"
+    },
+    {
+      "name": "peer_role_moon",
+      "value": "Moon Relay"
+    },
+    {
+      "name": "fail_retrieve_peer_list",
+      "value": "Failed to retrieve peer information. Please check your network connection."
+    },
+    {
+      "name": "peer_relay",
+      "value": "Relay"
+    },
+    {
+      "name": "click_to_add_network",
+      "value": "Click + to add a network"
+    },
+    {
+      "name": "copy_network_id_to_clipboard",
+      "value": "Copy Network ID to clipboard"
+    },
+    {
+      "name": "text_copied",
+      "value": "Text copied"
+    },
+    {
+      "name": "copy_moon_world_id_to_clipboard",
+      "value": "Copy Moon address to clipboard"
+    },
+    {
+      "name": "use_custom_planet",
+      "value": "Enable Custom Planet"
+    },
+    {
+      "name": "load_planet_file",
+      "value": "Load Planet File"
+    },
+    {
+      "name": "enter_planet_file_url",
+      "value": "Enter Planet file URL:"
+    },
+    {
+      "name": "file",
+      "value": "File"
+    },
+    {
+      "name": "import_via_file",
+      "value": "Import from File"
+    },
+    {
+      "name": "url",
+      "value": "URL"
+    },
+    {
+      "name": "import_via_url",
+      "value": "Import via URL"
+    },
+    {
+      "name": "cannot_open_planet",
+      "value": "Failed to open Planet file"
+    },
+    {
+      "name": "cannot_open_moon",
+      "value": "Failed to open Moon file"
+    },
+    {
+      "name": "set_planet_file",
+      "value": "Set Planet File"
+    },
+    {
+      "name": "wrong_url_format",
+      "value": "Invalid URL format"
+    },
+    {
+      "name": "cannot_download_planet_file",
+      "value": "Failed to download Planet file"
+    },
+    {
+      "name": "set_planet_succ",
+      "value": "Planet file set successfully"
+    },
+    {
+      "name": "planet_wrong_format",
+      "value": "Incorrect Planet file format"
+    },
+    {
+      "name": "downloading",
+      "value": "Downloading..."
+    },
+    {
+      "name": "planet_download_timeout",
+      "value": "Planet file download timed out"
+    },
+    {
+      "name": "planet_use_custom_summary",
+      "value": "Completely isolates the client from official ZeroTier servers. Manual reconnection is required for changes to take effect."
+    },
+    {
+      "name": "import_via_orbit",
+      "value": "Import via Orbit"
+    },
+    {
+      "name": "import_moon_node",
+      "value": "Import Moon Node"
+    },
+    {
+      "name": "wait_to_fetch",
+      "value": "Waiting to fetch..."
+    },
+    {
+      "name": "config_file",
+      "value": "Configuration File:"
+    },
+    {
+      "name": "delete_cache",
+      "value": "Delete Cached Files"
+    },
+    {
+      "name": "external_file",
+      "value": "External File"
+    },
+    {
+      "name": "cached",
+      "value": "Cached"
+    },
+    {
+      "name": "moon_wrong_file_format",
+      "value": "Incorrect Moon file format"
+    },
+    {
+      "name": "moon_world_id_hint",
+      "value": "The ZeroTier address of the Moon node. This is the Moon file's filename (without extension)."
+    },
+    {
+      "name": "cached_moon_file_delete",
+      "value": "Cached Moon file deleted. Manual reconnection is required for changes to take effect."
+    },
+    {
+      "name": "channel_name",
+      "value": "Connection Status Notifications"
+    },
+    {
+      "name": "channel_description",
+      "value": "Connection Status"
+    },
+    {
+      "name": "notification_title_connected",
+      "value": "Connected"
+    },
+    {
+      "name": "notification_text_connected",
+      "value": "Connected to network: %1$s"
+    },
+    {
+      "name": "toast_vpn_application_not_prepared",
+      "value": "VPN service is not ready or has expired."
+    },
+    {
+      "name": "toast_network_status_ok",
+      "value": "Successfully connected to network %1$s"
+    },
+    {
+      "name": "toast_network_status_access_denied",
+      "value": "Failed to connect to network %1$s: Access Denied"
+    },
+    {
+      "name": "toast_network_status_not_found",
+      "value": "Failed to connect to network %1$s: Network Not Found"
+    },
+    {
+      "name": "toast_network_status_port_error",
+      "value": "Failed to connect to network %1$s: Port Error"
+    },
+    {
+      "name": "toast_network_status_client_too_old",
+      "value": "Failed to connect to network %1$s: Client Version Too Old"
+    },
+    {
+      "name": "toast_network_status_authentication_required",
+      "value": "Failed to connect to network %1$s: Authentication Required"
+    },
+    {
+      "name": "toast_vpn_error",
+      "value": "VPN service error! %1$s"
+    },
+    {
+      "name": "empty_network_name",
+      "value": "Unknown"
+    },
+    {
+      "name": "app_version_format",
+      "value": "(APP: %s)"
+    },
+    {
+      "name": "dialog_no_notification_alert_text",
+      "value": "ZerotierBox does not have notification permission! You may miss connection status notifications (bubbles & status bar messages). ZerotierBox recommends enabling app notifications for connection status information. If you prefer not to see persistent status bar notifications, you can disable that specific notification category after granting permission."
+    },
+    {
+      "name": "dialog_no_notification_alert_title",
+      "value": "Notification Permission Disabled"
+    },
+    {
+      "name": "open_notification_settings",
+      "value": "Open Notification Settings"
+    },
+    {
+      "name": "dont_show_again",
+      "value": "Don't show again"
+    },
+    {
+      "name": "input",
+      "value": "Please enter"
+    },
+    {
+      "name": "edit_network",
+      "value": "Edit Network"
+    },
+    {
+      "name": "input_network_ipv4",
+      "value": "Please enter the network IPv4 address"
+    },
+    {
+      "name": "input_network_ipv6",
+      "value": "Please enter the network IPv6 address"
+    },
+    {
+      "name": "cancel",
+      "value": "Cancel"
+    },
+    {
+      "name": "save_current_network",
+      "value": "Save current network ?"
+    },
+    {
+      "name": "delete_node",
+      "value": "Delete this node"
+    },
+    {
+      "name": "delete_node_",
+      "value": "Delete this node ?"
+    },
+    {
+      "name": "save_current_node",
+      "value": "Save current Moon node ?"
+    },
+    {
+      "name": "add_moon_node",
+      "value": "Add Moon node"
+    },
+    {
+      "name": "edit_moon_node",
+      "value": "Edit Moon node"
+    },
+    {
+      "name": "info",
+      "value": "Information"
+    },
+    {
+      "name": "operation",
+      "value": "Operation"
+    },
+    {
+      "name": "moon_node",
+      "value": "Moon Node"
+    },
+    {
+      "name": "stop",
+      "value": "Stop Proxy"
+    },
+    {
+      "name": "planet_settings_custom",
+      "value": "Enable custom planet"
+    },
+    {
+      "name": "planet_settings_custom_tips",
+      "value": "The client can completely isolate the official zerotier server, and the configuration needs to be manually reconnected to take effect"
+    },
+    {
+      "name": "planet_settings_file",
+      "value": "Set Planet file"
+    },
+    {
+      "name": "language",
+      "value": "Language"
+    },
+    {
+      "name": "zh_CN",
+      "value": "Simplified Chinese"
+    },
+    {
+      "name": "en_US",
+      "value": "English"
     }
   ]
 }

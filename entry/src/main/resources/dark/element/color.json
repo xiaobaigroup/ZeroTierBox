@@ -17,6 +17,10 @@
       "value": "#1A1A1A"
     },
     {
+      "name": "bar_background",
+      "value": "#FF696666"
+    },
+    {
       "name": "settings_icon",
       "value": "#fff1f3f5"
     },
@@ -50,7 +54,7 @@
     },
     {
       "name": "back",
-      "value": "#E6E8E9"
+      "value": "#191919"
     },
     {
       "name": "theme_color_main_cat_blue",

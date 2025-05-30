@@ -8,7 +8,8 @@ import { BusinessError, emitter } from "@kit.BasicServicesKit"
 import ZeroTierViewModel from "../service/ZeroTierViewModel"
 import { MoonOrbit } from "../repos/MoonOrbitRepo"
 import { EventIds } from "../common/EventConstants"
-import { FileUtils } from "../common/FileUtils"
+import { FileUtils } from "../common/utils/FileUtils"
+import { getResourceString } from "../common/utils/ResourceStringUtil"
 
 
 // 系统路由
@@ -24,18 +25,18 @@ export struct EditMoon {
   @Consume currentBp: string
   @State isNavBar: boolean = false
   @State enableSave: boolean = false
-  @State fileMode: string = ""
+  @State fileMode: ResourceStr = ""
   @Consume isEnableIndexForegroundBlur: boolean
   @Consume('moonPageStack') moonPageStack: NavPathStack
   @State @Watch('onInfoChange') moonInfo: MoonOrbit = nullMoon
   @State @Watch('onInfoChange') lastMoonInfo: MoonOrbit = nullMoon
   aboutToAppear(): void {
-    this.fileMode = this.moonInfo.fromFile ? '从本地文件添加' : '从URL添加'
+    this.fileMode = this.moonInfo.fromFile ? 'file' : 'url'
   }
   build() {
     NavDestination() {
       TopBuilder({
-        title: this.isNewMoon ? '添加Moon节点' : '编辑Moon节点',
+        title: this.isNewMoon ? $r('app.string.add_moon_node') : $r('app.string.edit_moon_node'),
         isNavBar: this.isNavBar,
         showBackButton: !this.isNewMoon,
         onBack: () => {
@@ -49,26 +50,26 @@ export struct EditMoon {
       })
       List({space: 7}) {
         if (this.isNewMoon) {
-          ListItem() { Text('添加方式') }
+          ListItem() { Text($r('app.string.join_path')) }
           ListItem() {
             Flex({ direction: FlexDirection.Row, alignItems: ItemAlign.Center, justifyContent: FlexAlign.SpaceAround }) {
               ForEach([
-                { t: '从URL添加', s: $r('sys.symbol.link') },
-                { t: '从本地文件添加', s: $r('sys.symbol.doc') },
+                { t: $r('app.string.import_via_url'), s: $r('sys.symbol.link'), id: 'url' },
+                { t: $r('app.string.import_via_file'), s: $r('sys.symbol.doc'), id: 'file' },
               ], (n: [string, Resource], i: number) => {
                 Column({space: 2}) {
                   SymbolGlyph(n['s'])
                   Text(n['t'])
                     .fontSize(this.currentBp == 'xs' || this.currentBp == 'sm' ? 14 : 16)
-                    .fontWeight(n['t'] == this.fileMode ? FontWeight.Bold : FontWeight.Medium)
-                    .fontColor(n['t'] == this.fileMode ? $r('sys.color.font_primary') : $r('sys.color.font_secondary'))
+                    .fontWeight(n['id'] == this.fileMode ? FontWeight.Bold : FontWeight.Medium)
+                    .fontColor(n['id'] == this.fileMode ? $r('sys.color.font_primary') : $r('sys.color.font_secondary'))
                 }
                 .height(56)
                 .width('90%')
                 .borderRadius(18)
                 .justifyContent(FlexAlign.Center)
                 .alignItems(HorizontalAlign.Center)
-                .backgroundColor(n['t'] == this.fileMode ? $r('app.color.container_background') : $r('app.color.back'))
+                .backgroundColor(n['id'] == this.fileMode ? $r('app.color.bar_background') : $r('app.color.back'))
                 .onClick(() => {
                   animateTo({
                     duration: 300,
@@ -76,7 +77,7 @@ export struct EditMoon {
                     playMode: PlayMode.Normal,
                     curve:Curve.Friction,
                   }, () => {
-                    this.fileMode = n["t"]
+                    this.fileMode = n["id"]
                     if (i == 0) {
                       this.moonInfo.fromFile = false
                       // 从URL
@@ -100,10 +101,10 @@ export struct EditMoon {
           // 地址 & 种子
           ListItem() {
             Column({space: 7}) {
-              Text('Moon地址')
-              TextInput({text: $$this.moonInfo.moonWorldId, placeholder: '请输入Moon地址...'})
-              Text('Moon种子')
-              TextInput({text: $$this.moonInfo.moonSeed, placeholder: '请输入Moon种子...'})
+              Text($r('app.string.moon_world_id'))
+              TextInput({text: $$this.moonInfo.moonWorldId, placeholder: `${getResourceString($r('app.string.input'), this)}${getResourceString($r('app.string.moon_world_id'), this)}...`})
+              Text($r('app.string.moon_seed'))
+              TextInput({text: $$this.moonInfo.moonSeed, placeholder: `${getResourceString($r('app.string.input'), this)}${getResourceString($r('app.string.moon_seed'), this)}...`})
             }
             .alignItems(HorizontalAlign.Start)
           }
@@ -113,7 +114,7 @@ export struct EditMoon {
           // 删除此节点
           ListItem() {
             theListItem({
-              title: '删除此节点',
+              title: $r('app.string.delete_node'),
               isSkip: true,
               titleColor: Color.Red,
               isRowClick: true,
@@ -159,14 +160,14 @@ export struct EditMoon {
     let promptAction: PromptAction = uiContext.getPromptAction();
     try {
       promptAction.showDialog({
-        title: '是否删除本节点',
+        title: $r('app.string.delete_node_'),
         buttons: [
           {
-            text: '删除',
+            text: $r('app.string.delete'),
             color: '#ffff0000'
           },
           {
-            text: '取消',
+            text: $r('app.string.cancel'),
             color: $r('app.color.button_icon')
           }
         ]
@@ -223,7 +224,7 @@ export struct EditMoon {
   SaveDialogController: CustomDialogController = new CustomDialogController({
     builder: ColumnCustomDialog({
       isNew: this.isNewMoon,
-      theDialogTitle: '是否保存当前Moon节点',
+      theDialogTitle: $r('app.string.save_current_node'),
       confirm: ()=> { this.onAccept() },
       cancel: ()=> { this.onCancel() },
       delete: () => { this.onDelete() }

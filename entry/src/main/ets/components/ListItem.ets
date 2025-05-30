@@ -1,11 +1,12 @@
+import { getResourceString } from "../common/utils/ResourceStringUtil"
 import { Network } from "../model/NetworkConfig"
 
 @Component
 export struct theListItem {
 
   @State theId: string = ''
-  @State tips: string = ''
-  @State title: string = ''
+  @State tips: ResourceStr = ''
+  @State title: ResourceStr = ''
   @Prop isOn: boolean = false
   @State subtitle: ResourceStr = ''
   @State subtitle1: ResourceStr = ''
@@ -15,6 +16,7 @@ export struct theListItem {
   @State isSkip: boolean = false
   @State currentRadio: string = ''
   @State isToggle: boolean = false
+  @State isMenu: boolean = false
   @State theRadioGroup: string = ''
   // 是否整行点击
   @State isRowClick: boolean = false
@@ -22,10 +24,19 @@ export struct theListItem {
 
   @Consume currentViewNetwork: Network
 
+  // 菜单
+  @BuilderParam menu: () => void = this.defaultMenuBuilder
+
   onRadioChange: (isChecked: boolean) => void = () => {}
   onToggleChange: (isOn: boolean) => void = () => {}
   onLeftClickCheck: () => void = () => {}
   onClickCheck: () => void = () => {}
+
+  // 默认菜单
+  @Builder
+  defaultMenuBuilder() {
+    Menu()
+  }
 
   build() {
     Flex({
@@ -38,7 +49,7 @@ export struct theListItem {
         Text(this.title)
           .fontColor(this.titleColor)
           .fontWeight(FontWeight.Medium)
-          .geometryTransition(this.title)
+          .geometryTransition(getResourceString(this.title, this))
           .hitTestBehavior(HitTestMode.None)
           .fontSize(16)
         if (this.subtitle) {
@@ -72,11 +83,19 @@ export struct theListItem {
       })
 
       if (this.tips) {
-        Text(this.tips)
-          .fontWeight(FontWeight.Normal)
-          .fontColor($r('sys.color.font_secondary'))
-          .margin({top: 2})
-          .fontSize(14)
+        Row() {
+          Text(this.tips)
+            .fontWeight(FontWeight.Normal)
+            .fontColor($r('sys.color.font_secondary'))
+            .margin({top: 2})
+            .fontSize(14)
+          if (this.isMenu) {
+            SymbolGlyph($r('sys.symbol.arrowtriangle_down_fill'))
+              .fontSize(14)
+              .margin({left: 7})
+              .fontColor([$r('sys.color.font_primary')])
+          }
+        }.bindMenu(this.isMenu ? this.menu() : undefined)
       } else if (this.isSkip) {
         SymbolGlyph($r('sys.symbol.chevron_right'))
           .fontSize(28)

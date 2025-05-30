@@ -7,6 +7,7 @@ import { PromptAction } from "@kit.ArkUI"
 import { BusinessError, emitter } from "@kit.BasicServicesKit"
 import ZeroTierViewModel from "../service/ZeroTierViewModel"
 import { EventIds } from "../common/EventConstants"
+import { getResourceString } from "../common/utils/ResourceStringUtil"
 
 
 // 系统路由
@@ -30,7 +31,7 @@ export struct EditNetwork {
   build() {
     NavDestination() {
       TopBuilder({
-        title: this.isNewNet ? '加入网络' : '编辑网络',
+        title: this.isNewNet ? $r('app.string.join_network') : $r('app.string.edit_network'),
         isNavBar: this.isNavBar,
         showBackButton: !this.isNewNet,
         onBack: () => {
@@ -43,15 +44,15 @@ export struct EditNetwork {
         }
       })
       List({space: 7}) {
-        ListItem() { Text('网络ID') }
+        ListItem() { Text($r('app.string.network_id')) }
         ListItem() {
-          TextInput({text: $$this.networkInfo.networkId , placeholder: '请输入网络ID'})
+          TextInput({text: $$this.networkInfo.networkId , placeholder: `${getResourceString($r('app.string.input'), this)}${getResourceString($r('app.string.network_id'), this)}`})
         }
         ListItem() {
           Column() {
             theListItem({
-              title: '通过ZeroTier路由所有流量',
-              subtitle: '需要对网络进行额外配置',
+              title: $r('app.string.default_route'),
+              subtitle: $r('app.string.default_route_subtitle'),
               isToggle: true,
               isOn: this.networkInfo.networkConfig.routeViaZeroTier,
               onToggleChange: (isOn) => {
@@ -66,9 +67,9 @@ export struct EditNetwork {
         ListItem() {
           Flex({ direction: FlexDirection.Row, alignItems: ItemAlign.Center, justifyContent: FlexAlign.SpaceAround }) {
             ForEach([
-              { t: '无DNS', v: 'none' },
-              { t: '网络DNS', v: 'net' },
-              { t: '自定义DNS', v: 'custom' }
+              { t: $r('app.string.network_dns_mode_no_dns'), v: 'none' },
+              { t: $r('app.string.network_dns_tab_title'), v: 'net' },
+              { t: $r('app.string.network_dns_mode_custom_dns'), v: 'custom' }
             ], (n: [string], i: number) => {
               Button(n["t"], { buttonStyle: ButtonStyleMode.TEXTUAL, stateEffect: false })
                 .height(36)
@@ -78,7 +79,7 @@ export struct EditNetwork {
                 .fontSize(this.currentBp == 'xs' || this.currentBp == 'sm' ? 14 : 16)
                 .fontWeight(this.dnsModel== n["v"] ? FontWeight.Bold : FontWeight.Medium)
                 .fontColor(this.dnsModel == n["v"] ? $r('sys.color.font_primary') : $r('sys.color.font_secondary'))
-                .backgroundColor(this.dnsModel == n["v"] ? $r('app.color.container_background') : $r('app.color.back'))
+                .backgroundColor(this.dnsModel == n["v"] ? $r('app.color.bar_background') : $r('app.color.back'))
                 .onClick(() => {
                   animateTo({
                     duration: 300,
@@ -105,20 +106,20 @@ export struct EditNetwork {
           ListItem() {
             Column({space: 7}) {
               Text('IPv4 DNS')
-              TextInput({text: '', placeholder: '请输入网络IPv4地址...'})
-              TextInput({text: '', placeholder: '请输入网络IPv4地址...'})
+              TextInput({text: '', placeholder: `${getResourceString($r('app.string.input_network_ipv4'), this)}...`})
+              TextInput({text: '', placeholder: `${getResourceString($r('app.string.input_network_ipv4'), this)}...`})
               Text('IPv6 DNS')
-              TextInput({text: '', placeholder: '请输入网络IPv6地址...'})
-              TextInput({text: '', placeholder: '请输入网络IPv6地址...'})
+              TextInput({text: '', placeholder: `${getResourceString($r('app.string.input_network_ipv6'), this)}...`})
+              TextInput({text: '', placeholder: `${getResourceString($r('app.string.input_network_ipv6'), this)}...`})
             }
             .alignItems(HorizontalAlign.Start)
           }
         }else{
           ListItem() {
             if(this.dnsModel == "none"){
-              Text("将不会配置DNS")
+              Text($r('app.string.no_dns_text'))
             }else{
-              Text("通过网络控制台管理DNS配置")
+              Text($r('app.string.network_dns_text'))
             }
           }
         }
@@ -126,7 +127,7 @@ export struct EditNetwork {
           // 删除此网络
           ListItem() {
             theListItem({
-              title: '删除此网络',
+              title: $r('app.string.delete_network'),
               isSkip: true,
               titleColor: Color.Red,
               isRowClick: true,
@@ -173,14 +174,14 @@ export struct EditNetwork {
     let promptAction: PromptAction = uiContext.getPromptAction();
     try {
       promptAction.showDialog({
-        title: '是否删除本网络',
+        title: $r('app.string.delete_network_'),
         buttons: [
           {
-            text: '删除',
+            text: $r('app.string.delete'),
             color: '#ffff0000'
           },
           {
-            text: '取消',
+            text: $r('app.string.cancel'),
             color: $r('app.color.button_icon')
           }
         ]
@@ -230,10 +231,11 @@ export struct EditNetwork {
     emitter.emit({eventId: EventIds.FetchNetworks })
     emitter.emit({eventId: EventIds.CloseModel})
   }
+
   SaveDialogController: CustomDialogController = new CustomDialogController({
     builder: ColumnCustomDialog({
       isNew: this.isNewNet,
-      theDialogTitle: '是否保存当前网络',
+      theDialogTitle: $r('app.string.save_current_network'),
       confirm: ()=> { this.onAccept() },
       cancel: ()=> { this.onCancel() },
       delete: () => { this.onDelete() }
