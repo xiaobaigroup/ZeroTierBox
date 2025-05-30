@@ -10,11 +10,7 @@
     },
     {
       "name": "EntryAbility_label",
-      "value": "label"
-    },
-    {
-      "name": "app_name",
-      "value": "Zerotier Fix"
+      "value": "ZeroTierBox"
     },
     {
       "name": "button_connect",

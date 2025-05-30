@@ -10,9 +10,8 @@
     },
     {
       "name": "EntryAbility_label",
-      "value": "label"
+      "value": "ZeroTierBox"
     },
-    { "name": "app_name", "value": "Zerotier Fix" },
     { "name": "button_connect", "value": "连接" },
     { "name": "button_disconnect", "value": "断开连接" },
     { "name": "custom_dns", "value": "DNS 服务器" },
