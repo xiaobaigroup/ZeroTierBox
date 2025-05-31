@@ -4,8 +4,9 @@ import { JSON, util } from '@kit.ArkTS';
 import json from '@ohos.util.json';
 import { common, Context } from '@kit.AbilityKit';
 import libzerotier from 'libzerotier.so';
-import ZeroTierViewModel from '../service/ZeroTierViewModel';
-import VpnService from '../service/VpnService';
+import VpnService, { VpnConfig } from '../service/VpnService';
+import { Network, NetworkConfig } from '../model/NetworkConfig';
+
 export class  SocketStubService{
   server: socket.LocalSocketServer = socket.constructLocalSocketServerInstance();
   clientPool: Map<number, socket.LocalSocketConnection>
@@ -21,12 +22,12 @@ export class  SocketStubService{
     let params = request.params
     console.log("onRemoteMessageRequest: ", code, params);
     if (code == ZeroTierRpcType.StartNetwork){
-        this.startVpn(params[0] as string, (status)=>{
+        this.startVpn(params[0] as string, params[1] as boolean, (status)=>{
           this.sendClient(client, JSON.stringify({result: status}))
         })
     } else if (code == ZeroTierRpcType.OnEvent)
     {
-      libzerotier.OnEvent((key, value)=>{
+      libzerotier.OnEvent((key, value) => {
         this.sendClient(client, JSON.stringify({key,value}))
       })
     }
@@ -38,7 +39,7 @@ export class  SocketStubService{
           break;
         }
         case ZeroTierRpcType.StopNetWork : {
-          this.stopVpn(params[0] as string)
+          await this.stopVpn(params[0] as string)
           this.sendClient(client, JSON.stringify({result: true}))
           break;
         }
@@ -102,21 +103,23 @@ export class  SocketStubService{
       console.error("socketService", e.message)
     }
   }
-  async startVpn(networkId:string, changed:(status: number, networkId: string)=>void){
-    libzerotier.StartNetwork(networkId, (key, value)=>{
+  async startVpn(network:string,  ipv6: boolean, changed:(status: number, networkId: string)=>void){
+    let net = JSON.parse(network) as Network
+    libzerotier.StartNetwork(net.networkId, (key, value)=>{
       console.log("StartNetwork ", key, JSON.stringify(value))
-      //ZeroTierViewModel.addOrUpdateNetwork(networkId, value["networkName"])
-      changed(value["networkStatus"], networkId)
+      changed(value["networkStatus"], net.networkId)
       if (value["changed"]){
-        VpnService.StartVpn(this.context, value["tunnelConfig"], value["udpFd"]).then((tunFd: number)=>{
-          libzerotier.UpdateTunnelConfig(networkId, tunFd)
+        const vpnConfig = JSON.parse(value["tunnelConfig"]) as VpnConfig
+        VpnService.addDnsService(net.networkConfig, vpnConfig, ipv6)
+        VpnService.StartVpn(this.context, value["udpFd"], vpnConfig,).then((tunFd: number)=>{
+          libzerotier.UpdateTunnelConfig(net.networkId, tunFd)
         })
       }
     })
   }
-  stopVpn(networkId:string){
-    libzerotier.LeaveNetwork(networkId)
-    VpnService.stopVpn()
+  async stopVpn(networkId:string){
+    await libzerotier.LeaveNetwork(networkId)
+    await VpnService.stopVpn()
   }
 }
 function sleepTime(timeout = 100): Promise<void>{

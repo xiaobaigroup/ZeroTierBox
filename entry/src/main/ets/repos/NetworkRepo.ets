@@ -69,7 +69,7 @@ export class NetworkRepo{
     const old = await this.store!.query(predicates)
     const input: ValuesBucket = {
       networkId: details.networkId,
-      networkName: details.networkId,
+      networkName: details.networkName ?? '未知',
       lastActivated: details.lastActivated ? 1: 0,
       networkConfig: JSON.stringify(details.networkConfig)
     }
@@ -78,6 +78,27 @@ export class NetworkRepo{
     }
     else
       await this.store!.insert("Networks", input)
+  }
+  async fetchLastActivated() {
+    const predicates = new relationalStore.RdbPredicates('Networks')
+    predicates.equalTo('lastActivated', 1);
+    const cursor = await this.store!.query(predicates)
+    const list: Network[] = []
+    cursor.goToNextRow()
+    while (cursor.rowIndex >= 0 && cursor.rowIndex < cursor.rowCount) {
+      list.push(this.getFromCursor(cursor))
+      cursor.goToNextRow()
+    }
+    return list[0]
+  }
+
+  async active(net: Network){
+    const predicates = new relationalStore.RdbPredicates('Networks')
+    predicates.equalTo('lastActivated', 1);
+    await this.store!.update({ 'lastActivated': 0 }, predicates)
+    const currentQueue = new relationalStore.RdbPredicates('Networks')
+    currentQueue.equalTo('networkId', net.networkId);
+    await this.store!.update({ 'lastActivated': 1 }, currentQueue)
   }
 
   getFromCursor(c: relationalStore.ResultSet): Network {

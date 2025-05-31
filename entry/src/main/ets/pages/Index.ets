@@ -14,8 +14,7 @@ struct Index {
   @Provide isNewNet: boolean = false
   @Provide isNewMoon: boolean = false
   @Provide currentBp: string = 'unknown'
-  @Provide currentViewNetwork: Network = nullNetwork
-  @Provide currentRadioNetwork: Network = nullNetwork
+  @Provide currentViewNetwork: Network = nullNetwork()
   // 是否开启前景模糊
   @Provide isEnableIndexForegroundBlur: boolean = false
   // 状态栏避让高度
@@ -30,13 +29,13 @@ struct Index {
   // 主题色
   @Provide('icon_emphasize') icon_emphasize: ResourceColor = $r('sys.color.icon_emphasize')
 
-  aboutToAppear(): void {
+  async  aboutToAppear() {
     emitter.on({eventId: EventIds.FetchNetworks}, async ()=>{
       this.NetworkData = await ZeroTierViewModel.fetchNetworkList()
-      if (this.NetworkData.length >0)
-        this.currentViewNetwork = this.NetworkData[0]
+      this.currentViewNetwork = await ZeroTierViewModel.fetchActivated()
     })
     emitter.emit({eventId: EventIds.FetchNetworks})
+
   }
   build() {
     Column() {

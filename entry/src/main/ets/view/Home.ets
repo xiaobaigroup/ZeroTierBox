@@ -18,6 +18,7 @@ import { emitter } from "@kit.BasicServicesKit";
 import { EventIds } from "../common/EventConstants";
 import { Settings } from "./Settings";
 import { getResourceString } from "../common/utils/ResourceStringUtil";
+import ZeroTierViewModel from "../service/ZeroTierViewModel";
 
 
 @Component
@@ -47,7 +48,7 @@ export struct Home {
   @StorageProp('leftAvoidWidth') leftAvoidWidth: number = 0
 
 
-  aboutToAppear(): void {
+  async aboutToAppear(): Promise<void> {
     emitter.on({eventId: EventIds.CloseModel},()=>{
       this.showModalPage = false
     })
@@ -70,6 +71,9 @@ export struct Home {
                 this.showModalPage = true
               } else if (this.uiConfig.currentViewContent == 'moon') {
                 this.isNewMoon = true
+                this.showModalPage = true
+              } else {
+                this.isNewNet = true
                 this.showModalPage = true
               }
             }
@@ -102,12 +106,9 @@ export struct Home {
           })
           {
             Column({space: 12}) {
-              if(this.currentViewNetwork){
-                ProxyCard({
-                  latency: this.latency
-                })
-              }
-
+              ProxyCard({
+                latency: this.latency
+              })
               // 网络列表
               if (this.NetworkData.length === 0) {
                 Nothing({ name: $r('app.string.network') })
@@ -131,6 +132,7 @@ export struct Home {
                               this.showModalPage = true
                             } else {
                               this.currentViewNetwork = item
+                              ZeroTierViewModel.active(item)
                             }
                           }
                         })
@@ -166,7 +168,6 @@ export struct Home {
                 if(this.currentViewNetwork){
                   NetworkDetail()
                 }
-
               } else if (this.uiConfig.currentViewContent == 'moon') {
                 // Moon节点
                 MoonNode()

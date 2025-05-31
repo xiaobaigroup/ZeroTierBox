@@ -1,29 +1,47 @@
-import { Network } from "../common/entities/Network"
+import { Network, nullNetwork } from "../common/entities/Network"
 import { getColorForLatency } from "../common/utils/GetLatencyColor"
+import { IpAddress } from "../sdk/VirtualNetworkDNS"
 import ZeroTierViewModel from "../service/ZeroTierViewModel"
 
 @Component
 export struct ProxyCard {
   @State latency: number = 0
-  @Consume currentViewNetwork: Network
+  @Consume @Watch("NetworkChange") currentViewNetwork: Network
+  @State startNetwork: Network = nullNetwork()
   @Consume('icon_emphasize') icon_emphasize: ResourceColor
   @State vpnStarted: boolean = false
   @State vpnStarting: boolean = false
+  NetworkChange(){
+      if(ZeroTierViewModel.currentNetwork == null){
+        this.startNetwork = this.currentViewNetwork
+      }else{
+        this.startNetwork = ZeroTierViewModel.currentNetwork
+      }
+  }
   build() {
     Column() {
       Row() {
         // 名称-内网IP
         Column() {
-          Text(this.currentViewNetwork.networkName)
+          Text(this.startNetwork?.networkName)
             .maxLines(2)
             .fontSize($r('app.float.home_title_font_size'))
             .fontWeight(FontWeight.Bold)
             .fontColor($r('sys.color.font_primary'))
             .textOverflow({ overflow: TextOverflow.Ellipsis})
-          Text("ip")
-            .fontSize($r('app.float.font_secondary_size'))
-            .fontColor($r('sys.color.font_secondary'))
-            .maxLines(1)
+          Text(this.startNetwork?.networkId ?? "")
+            .maxLines(2)
+            .fontSize($r('app.float.button_icons_font_size'))
+            .fontWeight(FontWeight.Bold)
+            .fontColor($r('sys.color.font_primary'))
+            .textOverflow({ overflow: TextOverflow.Ellipsis})
+          ForEach(this.startNetwork?.networkConfig?.assignedAddresses ?? [], (addr: IpAddress)=>{
+            Text(addr.address)
+              .fontSize($r('app.float.font_secondary_size'))
+              .fontColor($r('sys.color.font_secondary'))
+              .maxLines(1)
+          })
+
         }.constraintSize({ maxWidth: '70%'})
         .justifyContent(FlexAlign.Center)
         .alignItems(HorizontalAlign.Start)
@@ -66,13 +84,15 @@ export struct ProxyCard {
             .fontSize(16)
             .backgroundColor($r('app.color.home_card_background'))
             .id("buttton-proxy")
-            .onClick(()=>{
+            .onClick(async ()=>{
+              this.vpnStarting = true
               if(this.vpnStarted){
-                ZeroTierViewModel.stopNetwork(this.currentViewNetwork)
+                await ZeroTierViewModel.stopNetwork(this.startNetwork)
+                this.vpnStarting = false
               }else {
-                this.vpnStarting = true
-                ZeroTierViewModel.startNetwork(this.currentViewNetwork,()=>{
+                ZeroTierViewModel.startNetwork(this.startNetwork,()=>{
                   this.vpnStarting = false
+                  this.startNetwork = this.startNetwork
                 })
               }
               this.vpnStarted = !this.vpnStarted

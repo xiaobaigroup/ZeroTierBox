@@ -58,7 +58,7 @@
     },
     {
       "name": "delete_network",
-      "value": "删除次网络"
+      "value": "删除此网络"
     },
     {
       "name": "delete_network_",

@@ -5,14 +5,10 @@ export interface IpAddress{
 }
 
 export class VirtualNetworkDNS  {
-
-  private domain: string;
-  private servers: Array<IpAddress>;
-
+  domain: string;
+  server_addr: Array<IpAddress>;
   constructor(domain: string, servers: Array<IpAddress>) {
     this.domain = domain;
-    this.servers = servers;
+    this.server_addr = servers;
   }
-
-
 }
