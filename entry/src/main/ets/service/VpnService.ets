@@ -1,6 +1,7 @@
 import { vpnExtension } from '@kit.NetworkKit';
 import { common, Context } from '@kit.AbilityKit';
 import { JSON } from '@kit.ArkTS';
+import { NetworkConfig } from '../model/NetworkConfig';
 
 export class Address {
   address: string;
@@ -25,11 +26,12 @@ class RouteInfo{
   hasGateway: boolean = false;
   isDefaultRoute: boolean = false;
 }
-class Config {
+export class VpnConfig {
   addresses: AddressWithPrefix[];
   mtu: number;
   routes: RouteInfo[];
   dnsAddresses: string[];
+  isIPv6Accepted: boolean = false;
   trustedApplications: string[];
   blockedApplications: string[];
   constructor(
@@ -55,15 +57,13 @@ export class VpnService{
   context?: Context
   constructor() {
   }
-  async StartVpn(context: Context, tunnelConfig: string, fd:number): Promise<number> {
-    let config = JSON.parse(tunnelConfig) as Config
-    console.log("VPNService", `tunnelConfig: ${tunnelConfig}`)
+  async StartVpn(context: Context, fd:number, vpnConfig: VpnConfig): Promise<number> {
+    console.log("VPNService", `tunnelConfig: ${JSON.stringify(vpnConfig)}`)
     let tunFd = -1
     try {
       this.vpnConnection = vpnExtension.createVpnConnection(context as common.VpnExtensionContext);
       if (this.vpnConnection) {
-
-        tunFd = await this.vpnConnection.create(config)
+        tunFd = await this.vpnConnection.create(vpnConfig)
         await this.vpnConnection.protect(fd)
         console.log("VPNService", `获取tunFd: ${tunFd}`)
       }
@@ -80,6 +80,24 @@ export class VpnService{
   stopVpn(){
     console.log("VPNService", `停止vpn服务` )
     this.vpnConnection?.destroy()
+  }
+  addDnsService(netConfig: NetworkConfig, config: VpnConfig, disableIpv6: boolean){
+    config.isIPv6Accepted = !disableIpv6
+    switch (netConfig.dnsMode){
+      case 0:
+        config.dnsAddresses = []
+        break
+      case 1:
+        break
+      case 2:
+        if(disableIpv6){
+          config.dnsAddresses = netConfig.dnsServers.filter(f=>f.type == 1).map(d => d.nameserver)
+        }else{
+          config.dnsAddresses = netConfig.dnsServers.map(d => d.nameserver)
+        }
+      break
+    }
+    config.routes
   }
 }
 export default new VpnService()

@@ -14,8 +14,8 @@ import { getResourceString } from "../common/utils/ResourceStringUtil"
 
 // 系统路由
 @Builder
-export function EditMoonPageBuilder(name: string, param: Object) {
-  EditMoon()
+export function EditMoonPageBuilder(name: string, param: netNavInfo) {
+  EditMoon({moonInfo: param.moon_info})
 }
 
 @Component

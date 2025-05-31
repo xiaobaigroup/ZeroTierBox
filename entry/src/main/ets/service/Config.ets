@@ -6,5 +6,4 @@ export class ZTConfig {
   }
   disableIPv6: boolean = false
   customPlanet: boolean = false
-
 }

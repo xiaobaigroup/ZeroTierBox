@@ -5,6 +5,7 @@ import { common } from '@kit.AbilityKit';
 import { promptAction } from '@kit.ArkUI';
 import { ShowNetworkStatus, VirtualNetworkConfig, VirtualNetworkStatus } from '../sdk/VirtualNetworkConfig';
 import { Peer } from '../model/Peer';
+import { Network } from '../model/NetworkConfig';
 
 
 export class  SocketProxyService {
@@ -16,8 +17,8 @@ export class  SocketProxyService {
     let json = await this.sendMessageRequest(ZeroTierRpcType.UpdateZTConfig, [filePath, route, ipv6, custom])
     return json as number
   }
-  async startNetwork(networkId: string, callback:(result: boolean) => void):Promise<boolean>{
-    await this.callbackRequest(ZeroTierRpcType.StartNetwork, [networkId], async (result: string)=>{
+  async startNetwork(net: Network, ipv6: boolean, callback:(result: boolean) => void):Promise<boolean>{
+    await this.callbackRequest(ZeroTierRpcType.StartNetwork, [JSON.stringify(net), ipv6], async (result: string)=>{
       const json = JSON.parse(result) as RpcResult
       const message = await ShowNetworkStatus(this.context!, json["result"] as number)
       if (json["result"] == VirtualNetworkStatus.NETWORK_STATUS_OK){
@@ -25,8 +26,7 @@ export class  SocketProxyService {
       } else {
         callback(false)
       }
-
-      promptAction.showToast({message:  message?.replace("%1$s", networkId), duration: 2000})
+      promptAction.showToast({message:  message?.replace("%1$s", net.networkId), duration: 2000})
     })
     return true
   }

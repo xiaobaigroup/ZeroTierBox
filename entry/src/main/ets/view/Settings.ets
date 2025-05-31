@@ -40,13 +40,11 @@ export struct Settings {
                 isToggle: true,
                 isOn: item.value as boolean, // 需要替换
                 onToggleChange: (isOn) => {
-                    if(item.title == "启动自定义Planet"){
-                      this.ztConfig.customPlanet = isOn
-
+                    if(index == 1){
+                      this.ztConfig.customPlanet = !this.ztConfig.customPlanet
                     }
-                    if(item.title == "禁用Ipv6"){
-                      this.ztConfig.disableIPv6 = isOn
-
+                    if(index == 4){
+                      this.ztConfig.disableIPv6 = !this.ztConfig.disableIPv6
                     }
                 }
               }).width('100%')
@@ -66,9 +64,7 @@ export struct Settings {
                 title: item.title,
                 isRowClick: true,
                 onClickCheck: () => {
-                  FileUtils.openFile(getContext(this)).then((f)=>{
-                    ZeroTierViewModel.loadPlanetFile(f)
-                  })
+                  this.PlanetDialogController.open()
                 }
               }).width('100%')
                 .borderRadius(20)
@@ -87,8 +83,14 @@ export struct Settings {
       StartSymbolGlyph: [$r('sys.symbol.doc'), $r('sys.symbol.link')],
       text: ['从文件导入', '从URL导入'],
       doc: ()=> {
+        FileUtils.openFile(getContext(this)).then(async  (f)=>{
+          await ZeroTierViewModel.loadPlanetFile(f)
+          this.PlanetDialogController.close()
+        })
       },
-      url: ()=> {
+      url: async ()=> {
+        await ZeroTierViewModel.downPlanetUrl("http://27.19.118.116:3180/planet")
+        this.PlanetDialogController.close()
       },
     }),
   })

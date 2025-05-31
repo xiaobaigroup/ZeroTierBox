@@ -79,10 +79,9 @@ func (z *ZeroTierOneService) Start(networkId int64) int {
 			ztService:   z,
 		}
 	}
-
+	z.interrupted = false
 	if z.node == nil {
 		z.node = sdk.MakeNode(time.Now().UnixMilli())
-
 		z.tunTapAdapter = MakeTunTapAdapter(z, networkId, z.node)
 		result := z.node.NodeInit(z.dataStore, z.dataStore, z.udpCom, z, z.tunTapAdapter, z, nil)
 		if result == sdk.RESULT_OK {
@@ -91,37 +90,36 @@ func (z *ZeroTierOneService) Start(networkId int64) int {
 			log.Println(ZeroTierTag, "Error starting ZT1 Node: ", result)
 			return 2
 		}
-		address := z.node.Address()
+
 		go z.udpCom.Start()
-
 		//TODO js calbackl save node
-		go func() {
-			log.Println(ZeroTierTag, "ZeroTierOne Service Started")
-			log.Println(ZeroTierTag, "This Node Address: ", utils.AddressToString(address))
-			for !z.interrupted {
-				newDeadline := make([]int64, 1)
-				var taskDeadline = z.nextBackgroundTaskDeadline
-				var currentTime = time.Now().UnixMilli()
-				var cmp int64 = taskDeadline - currentTime
-				if cmp <= 0 {
-					log.Println(ZeroTierTag, "ProcessBackgroundTasks: ", cmp)
-					taskResult := z.node.ProcessBackgroundTasks(currentTime, newDeadline)
-					if taskResult != sdk.RESULT_OK {
-						log.Println(ZeroTierTag, "Error on processBackgroundTasks: ", taskResult)
-						z.Shutdown()
-					}
-					z.nextBackgroundTaskDeadline = newDeadline[0]
-				}
-				if cmp > 0 {
-					time.Sleep(time.Duration(cmp) * time.Millisecond)
-				} else {
-					time.Sleep(100 * time.Millisecond)
-				}
-
-			}
-			log.Println(ZeroTierTag, "ZeroTierOne Service Ended")
-		}()
 	}
+	address := z.node.Address()
+	go func() {
+		log.Println(ZeroTierTag, "ZeroTierOne Service Started")
+		log.Println(ZeroTierTag, "This Node Address: ", utils.AddressToString(address))
+		for !z.interrupted {
+			newDeadline := make([]int64, 1)
+			var taskDeadline = z.nextBackgroundTaskDeadline
+			var currentTime = time.Now().UnixMilli()
+			var cmp int64 = taskDeadline - currentTime
+			if cmp <= 0 {
+				taskResult := z.node.ProcessBackgroundTasks(currentTime, newDeadline)
+				if taskResult != sdk.RESULT_OK {
+					log.Println(ZeroTierTag, "Error on processBackgroundTasks: ", taskResult)
+					z.Shutdown()
+				}
+				z.nextBackgroundTaskDeadline = newDeadline[0]
+			}
+			if cmp > 0 {
+				time.Sleep(time.Duration(cmp) * time.Millisecond)
+			} else {
+				time.Sleep(100 * time.Millisecond)
+			}
+		}
+		log.Println(ZeroTierTag, "ZeroTierOne Service Ended")
+	}()
+
 	z.joinNetwork(networkId)
 	return 0
 }

@@ -4,6 +4,7 @@ export class SettingsData {
   title: ResourceStr;
   subtitle: ResourceStr;
   options?: OptionItem[];
+
   value: string | number | boolean = ''
   constructor(
     styles: number,

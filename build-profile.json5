@@ -5,13 +5,13 @@
         "name": "default",
         "type": "HarmonyOS",
         "material": {
-          "certpath": "C:\\Users\\Administrator\\.ohos\\config\\default_ZeroTierBox_moBwXD0AYR_1HelMpcQqjWyu0u90jzk2PhCm9XQCHZs=.cer",
+          "certpath": "/Users/xiaobai/.ohos/config/default_ZeroTierBox_TDQxvsvkAs7QtabQLV_uINxF4OiuCP3_qatHWN9rXhA=.cer",
           "keyAlias": "debugKey",
-          "keyPassword": "0000001AABD6E22D6D742A1C0A61D40D001B1F8C4AEA051AE22D075E3E07B83F2F754BD130462B3BB041",
-          "profile": "C:\\Users\\Administrator\\.ohos\\config\\default_ZeroTierBox_moBwXD0AYR_1HelMpcQqjWyu0u90jzk2PhCm9XQCHZs=.p7b",
+          "keyPassword": "0000001B5B99550B298184FE0D5365CF62E36372F358A3C1B645A84665AF782D63AE6A9B824F6385CD353F",
+          "profile": "/Users/xiaobai/.ohos/config/default_ZeroTierBox_TDQxvsvkAs7QtabQLV_uINxF4OiuCP3_qatHWN9rXhA=.p7b",
           "signAlg": "SHA256withECDSA",
-          "storeFile": "C:\\Users\\Administrator\\.ohos\\config\\default_ZeroTierBox_moBwXD0AYR_1HelMpcQqjWyu0u90jzk2PhCm9XQCHZs=.p12",
-          "storePassword": "0000001A777EAF0A54CBFB5EDD516C3F3A5D57C76134F8D6DCDAA7922CF74872D6257797C1C1AE691D22"
+          "storeFile": "/Users/xiaobai/.ohos/config/default_ZeroTierBox_TDQxvsvkAs7QtabQLV_uINxF4OiuCP3_qatHWN9rXhA=.p12",
+          "storePassword": "0000001BC8433C1988D886CD2EFC7F726C5A00DE988684B85DD5D9631A2952C56F93AB7BFC961F4B0BFC66"
         }
       }
     ],

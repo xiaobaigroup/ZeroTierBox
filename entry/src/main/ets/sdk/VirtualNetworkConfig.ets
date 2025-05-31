@@ -1,5 +1,5 @@
 import { Context } from "@ohos.arkui.UIContext";
-import { IpAddress } from "./VirtualNetworkDNS";
+import { IpAddress, VirtualNetworkDNS } from "./VirtualNetworkDNS";
 
 
 enum VirtualNetworkConfigOperation {
@@ -111,7 +111,7 @@ export class VirtualNetworkConfig {
   readonly netconfRevision: number;
   readonly assignedAddresses: IpAddress[]; // 使用字符串数组代替 InetSocketAddress[]
   readonly routes: string[]; // 假设 VirtualNetworkRoute 是一个字符串数组
-  readonly dns: string; // 假设 VirtualNetworkDNS 是字符串类型
+  readonly dns: VirtualNetworkDNS; // 假设 VirtualNetworkDNS 是字符串类型
 
   constructor(
     nwid: number,
@@ -127,7 +127,7 @@ export class VirtualNetworkConfig {
     netconfRevision: number,
     assignedAddresses: IpAddress[],
     routes: string[],
-    dns: string
+    dns: VirtualNetworkDNS
   ) {
     this.nwid = nwid;
     this.mac = mac;
@@ -152,7 +152,7 @@ export class VirtualNetworkConfig {
   static async GetType(context: Context, c: VirtualNetworkConfig | undefined): Promise<string | undefined>{
     switch (c?.type){
       case  VirtualNetworkType.NETWORK_TYPE_PRIVATE : return  await context.resourceManager.getStringValue($r("app.string.network_type_private"))
-      case  VirtualNetworkType.NETWORK_TYPE_PUBLIC : return  await context.resourceManager.getStringValue($r("app.string.network_type_private"))
+      case  VirtualNetworkType.NETWORK_TYPE_PUBLIC : return  await context.resourceManager.getStringValue($r("app.string.network_type_public"))
       default :
         return await context.resourceManager.getStringValue($r("app.string.network_type_unknown"))
     }

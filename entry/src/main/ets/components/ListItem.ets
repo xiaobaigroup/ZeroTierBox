@@ -109,7 +109,7 @@ export struct theListItem {
       } else if (this.theId) {
         Radio({value: this.theId, group: this.theRadioGroup})
           .hitTestBehavior(this.isRowClick ? HitTestMode.None : HitTestMode.Block)
-          .checked(this.currentViewNetwork.networkId === this.theId)
+          .checked(this.currentViewNetwork?.networkId === this.theId)
           .onChange((isChecked) => {
             this.onRadioChange(isChecked)
           })

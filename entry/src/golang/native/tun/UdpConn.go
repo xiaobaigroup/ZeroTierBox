@@ -45,21 +45,24 @@ func (u *UdpConn) Start() {
 		if err != nil {
 			log.Println(UdpConnTAG, "ReadFromUDP Error", remoteAddr, err)
 		}
-		if u.ztService.GetNode() == nil {
-			u.ztService.Shutdown()
-			break
-		}
 		if n > 0 {
 			bArr2 := bArr[:n]
 			log.Println(UdpConnTAG, "Got", n, "Bytes From: ", remoteAddr)
-			processWirePacket := u.ztService.GetNode().ProcessWirePacket(time.Now().UnixMilli(), -1, sdk.AssignedAddress{
-				Address: remoteAddr.IP,
-				Port:    remoteAddr.Port,
-			}, bArr2, jArr)
-			if processWirePacket != sdk.RESULT_OK {
-				log.Println(UdpConnTAG, "processWirePacket returned: "+processWirePacket.String())
+			if u.ztService.GetNode() != nil {
+				processWirePacket := u.ztService.GetNode().ProcessWirePacket(time.Now().UnixMilli(), -1, sdk.AssignedAddress{
+					Address: remoteAddr.IP,
+					Port:    remoteAddr.Port,
+				}, bArr2, jArr)
+				if processWirePacket != sdk.RESULT_OK {
+					log.Println(UdpConnTAG, "processWirePacket returned: "+processWirePacket.String())
+					u.ztService.Shutdown()
+					break
+				}
+			} else {
 				u.ztService.Shutdown()
+				break
 			}
+
 			log.Println(UdpConnTAG, "setDealine", jArr[0])
 			u.ztService.SetNextBackgroundTaskDeadline(jArr[0])
 		} else {

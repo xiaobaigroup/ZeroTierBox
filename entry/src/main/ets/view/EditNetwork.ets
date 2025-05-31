@@ -8,26 +8,36 @@ import { BusinessError, emitter } from "@kit.BasicServicesKit"
 import ZeroTierViewModel from "../service/ZeroTierViewModel"
 import { EventIds } from "../common/EventConstants"
 import { getResourceString } from "../common/utils/ResourceStringUtil"
+import { DnsServer } from "../model/DnsServer"
 
 
 // 系统路由
 @Builder
-export function EditNetworkPageBuilder(name: string, param: Object) {
-  EditNetwork({})
+export function EditNetworkPageBuilder(name: string, param: netNavInfo) {
+
+  EditNetwork({networkInfo: param.network_info!})
 }
 
 @Component
 export struct EditNetwork {
-
   @Consume isNewNet: boolean
   @Consume currentBp: string
   @State isNavBar: boolean = false
   @State enableSave: boolean = false
   @Consume isEnableIndexForegroundBlur: boolean
   @Consume('netPageStack') netPageStack: NavPathStack
-  @State @Watch('onInfoChange') networkInfo: Network = nullNetwork
-  @State @Watch('onInfoChange') lastNetworkInfo: Network = nullNetwork
-  @State dnsModel: string = "none"
+  @State @Watch('onInfoChange') networkInfo: Network = nullNetwork()
+  @State @Watch('onInfoChange') dnsModel: number = 0
+  @State dnsV4: DnsServer[] = []
+  @State dnsV6: DnsServer[] = []
+  aboutToAppear(): void {
+    if(this.isNewNet){
+      this.networkInfo = nullNetwork()
+    }
+    this.dnsV4 = this.networkInfo.networkConfig.dnsServers.filter((d) => d.type == 1)
+    this.dnsV6 = this.networkInfo.networkConfig.dnsServers.filter((d) => d.type == 2)
+    this.dnsModel = this.networkInfo.networkConfig.dnsMode
+  }
   build() {
     NavDestination() {
       TopBuilder({
@@ -67,9 +77,9 @@ export struct EditNetwork {
         ListItem() {
           Flex({ direction: FlexDirection.Row, alignItems: ItemAlign.Center, justifyContent: FlexAlign.SpaceAround }) {
             ForEach([
-              { t: $r('app.string.network_dns_mode_no_dns'), v: 'none' },
-              { t: $r('app.string.network_dns_tab_title'), v: 'net' },
-              { t: $r('app.string.network_dns_mode_custom_dns'), v: 'custom' }
+              { t: $r('app.string.network_dns_mode_no_dns'), v: 0 },
+              { t: $r('app.string.network_dns_tab_title'), v: 1 },
+              { t: $r('app.string.network_dns_mode_custom_dns'), v: 2 }
             ], (n: [string], i: number) => {
               Button(n["t"], { buttonStyle: ButtonStyleMode.TEXTUAL, stateEffect: false })
                 .height(36)
@@ -88,7 +98,8 @@ export struct EditNetwork {
                     curve:Curve.Friction,
                   }, () => {
                     this.dnsModel = n["v"]
-                    if(n["v"] == "custom"){
+                    this.networkInfo.networkConfig.dnsMode = n["v"]
+                    if(n["v"] == 2){
                       this.networkInfo.networkConfig.useCustomDNS = true
                     }else{
                       this.networkInfo.networkConfig.useCustomDNS = false
@@ -102,21 +113,27 @@ export struct EditNetwork {
           .backgroundColor($r('app.color.back'))
         }
         // DNS地址
-        if (this.dnsModel == "custom") {
+        if (this.dnsModel == 2) {
           ListItem() {
             Column({space: 7}) {
               Text('IPv4 DNS')
-              TextInput({text: '', placeholder: `${getResourceString($r('app.string.input_network_ipv4'), this)}...`})
-              TextInput({text: '', placeholder: `${getResourceString($r('app.string.input_network_ipv4'), this)}...`})
+              ForEach(this.dnsV4,(dns: DnsServer)=>{
+                TextInput({text: dns.nameserver, placeholder: `${getResourceString($r('app.string.input_network_ipv4'), this)}...`}).onChange((v)=>{
+                    dns.nameserver = v
+                })
+              })
               Text('IPv6 DNS')
-              TextInput({text: '', placeholder: `${getResourceString($r('app.string.input_network_ipv6'), this)}...`})
-              TextInput({text: '', placeholder: `${getResourceString($r('app.string.input_network_ipv6'), this)}...`})
+              ForEach(this.dnsV6,(dns: DnsServer)=>{
+                TextInput({text: dns.nameserver, placeholder: `${getResourceString($r('app.string.input_network_ipv6'), this)}...`}).onChange((v)=>{
+                  dns.nameserver = v
+                })
+              })
             }
             .alignItems(HorizontalAlign.Start)
           }
         }else{
           ListItem() {
-            if(this.dnsModel == "none"){
+            if(this.dnsModel == 0){
               Text($r('app.string.no_dns_text'))
             }else{
               Text($r('app.string.network_dns_text'))
@@ -156,7 +173,6 @@ export struct EditNetwork {
           const params: netNavInfo = ctx?.pathInfo?.param as netNavInfo
           this.isNavBar = params.isNavbar
           this.networkInfo = params.network_info as Network
-          this.lastNetworkInfo = this.networkInfo
           console.log('EditNetwork 编辑网络页接收的params：', JSON.stringify(params))
         } catch (e) {
           console.log(`EditNetwork Navigate onReady catch exception: ${JSON.stringify(e)}`)
@@ -206,13 +222,11 @@ export struct EditNetwork {
   }
 
   onInfoChange() {
-    if (this.networkInfo != this.lastNetworkInfo && this.networkInfo != nullNetwork && this.lastNetworkInfo != nullNetwork) {
+    if(this.networkInfo.networkId != ""){
       this.enableSave = true
       console.log('EditNetwork#onInfoChange 是否编辑网络：', this.enableSave)
-    } else {
-      this.enableSave = false
-      console.log('EditNetwork#onInfoChange 是否编辑网络：', this.enableSave)
     }
+
   }
 
   /**保存网络*/

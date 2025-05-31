@@ -1,5 +1,5 @@
-import Network from '@system.network'
 import { MoonOrbit } from '../../repos/MoonOrbitRepo'
+import { Network } from './Network'
 
 export interface netNavInfo {
   isNavbar: boolean,
