@@ -1,4 +1,5 @@
 import { Network, nullNetwork } from "../common/entities/Network"
+import BackgroundLocateService from "../common/utils/BackgroundLocateService"
 import { getColorForLatency } from "../common/utils/GetLatencyColor"
 import { IpAddress } from "../sdk/VirtualNetworkDNS"
 import ZeroTierViewModel from "../service/ZeroTierViewModel"
@@ -6,11 +7,12 @@ import ZeroTierViewModel from "../service/ZeroTierViewModel"
 @Component
 export struct ProxyCard {
   @State latency: number = 0
+  @Consume vpnStarted: boolean
+  @State vpnStarting: boolean = false
   @Consume @Watch("NetworkChange") currentViewNetwork: Network
   @State startNetwork: Network = nullNetwork()
   @Consume('icon_emphasize') icon_emphasize: ResourceColor
-  @State vpnStarted: boolean = false
-  @State vpnStarting: boolean = false
+
   NetworkChange(){
       if(ZeroTierViewModel.currentNetwork == null){
         this.startNetwork = this.currentViewNetwork
@@ -18,6 +20,7 @@ export struct ProxyCard {
         this.startNetwork = ZeroTierViewModel.currentNetwork
       }
   }
+
   build() {
     Column() {
       Row() {
@@ -86,14 +89,16 @@ export struct ProxyCard {
             .id("buttton-proxy")
             .onClick(async ()=>{
               this.vpnStarting = true
-              if(this.vpnStarted){
+              if (this.vpnStarted) {
                 await ZeroTierViewModel.stopNetwork(this.startNetwork)
                 this.vpnStarting = false
-              }else {
+                BackgroundLocateService.start(getContext(this))
+              } else {
                 ZeroTierViewModel.startNetwork(this.startNetwork,()=>{
                   this.vpnStarting = false
                   this.startNetwork = this.startNetwork
                 })
+                BackgroundLocateService.stop(getContext(this))
               }
               this.vpnStarted = !this.vpnStarted
             })

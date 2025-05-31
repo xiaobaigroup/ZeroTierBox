@@ -262,7 +262,7 @@
     },
     {
       "name": "preferences_network_disable_ipv6_summary",
-      "value": "需要手动断开、重连使配置生效"
+      "value": "需要手动断开，重连使配置生效"
     },
     {
       "name": "preferences_network_use_cell_data",
@@ -723,6 +723,42 @@
     {
       "name": "en_US",
       "value": "通用英语"
+    },
+    {
+      "name": "load",
+      "value": "加载"
+    },
+    {
+      "name": "save",
+      "value": "保存"
+    },
+    {
+      "name": "simulate_locate",
+      "value": "模拟定位"
+    },
+    {
+      "name": "simulate_locate_subtitle",
+      "value": "通过模拟定位以保留程序后台"
+    },
+    {
+      "name": "simulate_pip",
+      "value": "模拟画中画"
+    },
+    {
+      "name": "simulate_pip_subtitle",
+      "value": "通过启用空白画中画以保留程序后台"
+    },
+    {
+      "name": "notice_request_to_settings",
+      "value": "授权跳转弹窗"
+    },
+    {
+      "name": "notice_request_to_settings_text",
+      "value": "您已取消通知权限授予，是否跳转至设置页进行通知权限授予以使用提醒等相关功能。"
+    },
+    {
+      "name": "to",
+      "value": "跳转"
     }
   ]
 }

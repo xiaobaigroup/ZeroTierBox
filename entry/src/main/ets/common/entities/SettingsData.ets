@@ -1,4 +1,5 @@
 
+@Observed
 export class SettingsData {
   styles: number;  // 样式 0为标题 1为开关 2为菜单行 3为普通行
   title: ResourceStr;
@@ -10,7 +11,7 @@ export class SettingsData {
     styles: number,
     title: ResourceStr,
     subtitle: ResourceStr,
-    value: boolean  = false
+    value: string | boolean  = false
   )
   {
     this.styles = styles;

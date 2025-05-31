@@ -1,6 +1,6 @@
 {
   "app": {
-    "bundleName": "org.xbgroup.zerotierbox",
+    "bundleName": "org.xbstudio.zerotierbox",
     "vendor": "example",
     "versionCode": 1000000,
     "versionName": "1.0.0",

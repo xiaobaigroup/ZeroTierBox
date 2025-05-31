@@ -4,6 +4,13 @@ export class UIConfig {
   // 背景模糊
   BackgroundBlurr: boolean = true
   currentViewContent: 'moon' | 'net' | 'node' | 'settings' = 'net'
+  // 模拟定位启用变量
+  backgroundLocateModel: boolean = false
+  // 模拟画中画启用变量
+  backgroundPiPModel: boolean = false
+  // 是否进行过通知授权
+  isRequestNotification: boolean = false
+  currentLanguage: string = 'zh-CN'
   constructor() {
   }
 }

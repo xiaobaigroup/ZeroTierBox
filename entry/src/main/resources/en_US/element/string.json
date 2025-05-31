@@ -723,6 +723,42 @@
     {
       "name": "en_US",
       "value": "English"
+    },
+    {
+      "name": "load",
+      "value": "Load"
+    },
+    {
+      "name": "save",
+      "value": "Save"
+    },
+    {
+      "name": "simulate_locate",
+      "value": "Simulated Positioning"
+    },
+    {
+      "name": "simulate_locate_subtitle",
+      "value": "Simulate positioning to preserve the program backend"
+    },
+    {
+      "name": "simulate_pip",
+      "value": "Simulated PiP"
+    },
+    {
+      "name": "simulate_pip_subtitle",
+      "value": "Enable picture in picture to preserve the program background"
+    },
+    {
+      "name": "notice_request_to_settings",
+      "value": "Authorization jump pop-up window"
+    },
+    {
+      "name": "notice_request_to_settings_text",
+      "value": "You have cancelled the notification permission grant. Would you like to go to the settings page to grant notification permission for using reminder and other related functions."
+    },
+    {
+      "name": "to",
+      "value": "Jump"
     }
   ]
 }

@@ -79,14 +79,14 @@ export struct EditMoon {
                   }, () => {
                     this.fileMode = n["id"]
                     if (i == 0) {
-                      this.moonInfo.fromFile = false
                       // 从URL
+                      this.moonInfo.fromFile = false
                     } else {
+                      // 从文件
                       this.moonInfo.fromFile = true
                       FileUtils.openFile(getContext(this)).then((f)=>{
                           ZeroTierViewModel.loadMoonFile(f)
                       })
-                      // 从文件
                     }
                   })
                 })

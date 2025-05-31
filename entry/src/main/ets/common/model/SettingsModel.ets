@@ -1,8 +1,9 @@
+import { UIConfig } from "../../entryability/AppState"
 import { ZTConfig } from "../../service/Config"
 import { OptionItem, SettingsData } from "../entities/SettingsData"
 
 
-export const SettingsList = (ztConfig: ZTConfig): SettingsData[] => {
+export const SettingsList = (ztConfig: ZTConfig, uiConfig: UIConfig): SettingsData[] => {
   let result: SettingsData[] = new Array()
   result = [
     new SettingsData(0, $r('app.string.planet_settings'), ''),
@@ -11,7 +12,9 @@ export const SettingsList = (ztConfig: ZTConfig): SettingsData[] => {
     new SettingsData(0, $r('app.string.preferences_network'), ''),
     new SettingsData(1, $r('app.string.preferences_network_disable_ipv6'), $r('app.string.preferences_network_disable_ipv6_summary'), ztConfig.disableIPv6),
     new SettingsData(0, $r('app.string.preferences_general'), ''),
-    new SettingsData(2, $r('app.string.language'), $r('app.string.zh_CN')).bindOption(LanguageMenu),
+    new SettingsData(2, $r('app.string.language'), $r('app.string.zh_CN'), uiConfig.currentLanguage).bindOption(LanguageMenu),
+    new SettingsData(1, $r('app.string.simulate_locate'), $r('app.string.simulate_locate_subtitle'), uiConfig.backgroundLocateModel),
+    new SettingsData(1, $r('app.string.simulate_pip'), $r('app.string.simulate_pip_subtitle'), uiConfig.backgroundPiPModel),
   ]
   return result
 }

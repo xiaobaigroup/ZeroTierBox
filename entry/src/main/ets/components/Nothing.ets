@@ -37,7 +37,8 @@ export struct Nothing {
       }
     }
     .alignItems(HorizontalAlign.Center)
-    .justifyContent(FlexAlign.Center)
+    .justifyContent(FlexAlign.Start)
+    .margin({top: 30})
     .width('100%')
     .height('85%')
   }

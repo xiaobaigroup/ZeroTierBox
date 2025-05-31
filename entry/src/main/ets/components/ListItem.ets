@@ -102,7 +102,7 @@ export struct theListItem {
           .hitTestBehavior(HitTestMode.None)
           .fontColor([$r('sys.color.font_primary')])
       } else if (this.isToggle) {
-        Toggle({ type: ToggleType.Switch, isOn: this.isOn })
+        Toggle({ type: ToggleType.Switch, isOn: $$this.isOn })
           .onChange((isOn: boolean) => {
             this.onToggleChange(isOn)
           })

@@ -7,6 +7,7 @@ import { deviceInfo } from '@kit.BasicServicesKit';
 import ZeroTierViewModel from '../service/ZeroTierViewModel';
 import { vpnExtension } from '@kit.NetworkKit';
 import { ZTConfig } from '../service/Config';
+import { PipManager } from '../common/utils/PipManager';
 
 const DOMAIN = 0x0000;
 
@@ -37,7 +38,7 @@ export default class EntryAbility extends UIAbility {
 
       vpnExtension.startVpnExtensionAbility({
         deviceId: "",
-        bundleName: "org.xbgroup.zerotierbox",
+        bundleName: "org.xbstudio.zerotierbox",
         abilityName: "ZeroTierVpnAbility",
       })
       await ZTConfig.init()
@@ -56,6 +57,12 @@ export default class EntryAbility extends UIAbility {
       await AppState.init()
       hilog.info(DOMAIN, 'testTag', 'Succeeded in loading the content.');
     });
+
+    windowStage.getMainWindow().then((window: window.Window) => {
+      // 通过主窗口UIContext创建typeNode节点
+      let ctx = window.getUIContext();
+      PipManager.getInstance().makeTypeNode(ctx)
+    })
 
     // 获取应用主窗口
     let windowClass: window.Window = windowStage.getMainWindowSync();
