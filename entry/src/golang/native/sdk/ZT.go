@@ -30,6 +30,18 @@ type PhysicalPath struct {
 	Address     *AssignedAddress `json:"address"`
 	Perferred   bool             `json:"perferred"`
 }
+type Node struct {
+	nodeId                       int64
+	inited                       bool
+	ztRef                        unsafe.Pointer
+	dataStoreGetListener         DataStoreGetListener
+	dataStorePutListener         DataStorePutListener
+	packetSender                 PacketSender
+	eventListener                EventListener
+	virtualNetworkFrameListener  VirtualNetworkFrameListener
+	virtualNetworkConfigListener VirtualNetworkConfigListener
+	pathChecker                  PathChecker
+}
 type Peer struct {
 	/**
 	 * ZeroTier address (40 bits)

@@ -36,14 +36,14 @@ export class VpnConfig {
   blockedApplications: string[];
   constructor(
     tunIp: string,
-    blockedAppName: string
+    len: number
   ) {
     this.addresses = [
-      new AddressWithPrefix(new Address(tunIp, 1), 24)
+      new AddressWithPrefix(new Address(tunIp, 1), len)
     ];
-    this.routes = [new RouteInfo()];
-    this.mtu = 1400;
-    this.dnsAddresses = ["172.19.0.2"];
+    this.routes = [];
+    this.mtu = 1500;
+    this.dnsAddresses = [];
     this.blockedApplications = []
     this.trustedApplications =[];
   }
@@ -63,7 +63,7 @@ export class VpnService{
     try {
       this.vpnConnection = vpnExtension.createVpnConnection(context as common.VpnExtensionContext);
       if (this.vpnConnection) {
-        tunFd = await this.vpnConnection.create(vpnConfig)
+        tunFd = await this.vpnConnection.create(new VpnConfig(vpnConfig.addresses[0].address.address, vpnConfig.addresses[0].prefixLength))
         await this.vpnConnection.protect(fd)
         console.log("VPNService", `获取tunFd: ${tunFd}`)
       }

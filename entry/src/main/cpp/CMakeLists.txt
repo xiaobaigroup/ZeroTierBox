@@ -33,6 +33,12 @@ if(WIN32)
         ${Java_INCLUDE_DIRS}/win32)
 endif()
 
+list(APPEND include_dirs
+   ${CMAKE_CURRENT_SOURCE_DIR}/native/sdk
+   ${CMAKE_CURRENT_SOURCE_DIR}/native/tun
+)
+
+
 include_directories(
     ${include_dirs}
 )
@@ -53,3 +59,9 @@ if(WIN32)
 endif()
 target_include_directories(${PROJECT_NAME} PUBLIC ${include_dirs} )
 target_link_libraries(${PROJECT_NAME} ${link_libs} hilog_ndk.z)
+
+
+include_directories(
+    ${include_dirs}
+)
+add_library(ZeroTierBox SHARED native/init.cpp)

@@ -110,7 +110,7 @@ export class  SocketStubService{
       changed(value["networkStatus"], net.networkId)
       if (value["changed"]){
         const vpnConfig = JSON.parse(value["tunnelConfig"]) as VpnConfig
-        VpnService.addDnsService(net.networkConfig, vpnConfig, ipv6)
+        //VpnService.addDnsService(net.networkConfig, vpnConfig, ipv6)
         VpnService.StartVpn(this.context, value["udpFd"], vpnConfig,).then((tunFd: number)=>{
           libzerotier.UpdateTunnelConfig(net.networkId, tunFd)
         })

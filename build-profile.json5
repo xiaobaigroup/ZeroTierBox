@@ -7,11 +7,11 @@
         "material": {
           "certpath": "/Users/xiaobai/.ohos/config/default_ZeroTierBox_TDQxvsvkAs7QtabQLV_uINxF4OiuCP3_qatHWN9rXhA=.cer",
           "keyAlias": "debugKey",
-          "keyPassword": "0000001B5B99550B298184FE0D5365CF62E36372F358A3C1B645A84665AF782D63AE6A9B824F6385CD353F",
+          "keyPassword": "0000001BCE00E5862DE664A2415567BEDA6BE42CEFAF025DD44870BEC779CEADDA1F22850B861139BFA92F",
           "profile": "/Users/xiaobai/.ohos/config/default_ZeroTierBox_TDQxvsvkAs7QtabQLV_uINxF4OiuCP3_qatHWN9rXhA=.p7b",
           "signAlg": "SHA256withECDSA",
           "storeFile": "/Users/xiaobai/.ohos/config/default_ZeroTierBox_TDQxvsvkAs7QtabQLV_uINxF4OiuCP3_qatHWN9rXhA=.p12",
-          "storePassword": "0000001BC8433C1988D886CD2EFC7F726C5A00DE988684B85DD5D9631A2952C56F93AB7BFC961F4B0BFC66"
+          "storePassword": "0000001BE64965291D16FDAAE3CB36AC398ADF4CA28C63A84E6AABA238EA030EEA4E9EA312567851B545D5"
         }
       }
     ],
