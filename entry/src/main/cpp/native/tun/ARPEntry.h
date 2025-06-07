@@ -52,7 +52,7 @@ struct NDPEntry {
 };
 
 // Function to convert sockaddr to string representation (IPv4 or IPv6)
-std::string SockaddrToString(const sockaddr_storage &addr) {
+inline std::string SockaddrToString(const sockaddr_storage &addr) {
     char str[INET6_ADDRSTRLEN];
 
     if (addr.ss_family == AF_INET) {  // IPv4

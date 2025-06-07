@@ -18,20 +18,9 @@
 #include <netinet/in.h>
 #include "Node.h"
 
-// Simulating the ZeroTier SDK's AssignedAddress structure
-struct AssignedAddress {
-    std::string Address;
-    int Port;
-};
+class Node;
 
-class UdpConn {
-private:
-    int fd;
-    struct sockaddr_in serverAddr;
-    Node* node;
-    std::atomic<bool> interrupted;
-    std::thread listenThread;
-
+class UdpConn: public PacketSender {
 public:
     UdpConn(Node* node) : node(node), interrupted(false) {
         // Create a UDP socket
@@ -47,22 +36,23 @@ public:
         serverAddr.sin_addr.s_addr = INADDR_ANY;
         serverAddr.sin_port = htons(0); // Choose a random port
     }
-
-    int OnSendPacketRequested(long j, const AssignedAddress& inetSocketAddress, const std::vector<char>& bArr, int i) {
+    int fd;
+    struct sockaddr_in serverAddr;
+    Node* node;
+    std::atomic<bool> interrupted;
+    std::thread listenThread;
+    int OnSendPacketRequested(int64_t localSocket, const struct sockaddr_storage* remoteAddr,
+                                       const void* packetData,unsigned int packetLength, unsigned int ttl) override  {
         if (fd < 0) {
             std::cerr << "Attempted to send packet on a null socket" << std::endl;
             return -1;
         }
 
-        std::cout << "Sent " << bArr.size() << " bytes to " << inetSocketAddress.Address << ":" << inetSocketAddress.Port << std::endl;
+        //std::cout << "Sent " << bArr.size() << " bytes to " << remoteAddr->Address << ":" << remoteAddr->Port << std::endl;
 
         struct sockaddr_in destAddr;
         memset(&destAddr, 0, sizeof(destAddr));
-        destAddr.sin_family = AF_INET;
-        destAddr.sin_port = htons(inetSocketAddress.Port);
-        inet_pton(AF_INET, inetSocketAddress.Address.c_str(), &destAddr.sin_addr);
-
-        ssize_t sentBytes = sendto(fd, bArr.data(), bArr.size(), 0, (struct sockaddr*)&destAddr, sizeof(destAddr));
+        ssize_t sentBytes = sendto(fd, packetData, packetLength, 0, (struct sockaddr*)&destAddr, sizeof(destAddr));
         if (sentBytes < 0) {
             std::cerr << "Error sending UDP packet!" << std::endl;
             return -1;
@@ -100,14 +90,14 @@ public:
                     sockaddr_storage addr_storage;
                     std::memset(&addr_storage, 0, sizeof(addr_storage));
                     std::memcpy(&addr_storage, &remoteAddr, sizeof(remoteAddr));
-                    int processWirePacket = node->ProcessWirePacket(
-                        GetCurrentTimeMillis(), -1, &addr_storage, buffer, n, jArr
-                    );
-                    if (processWirePacket != 0) {
-                        std::cerr << "processWirePacket returned error code: " << processWirePacket << std::endl;
-                        //node->Shutdown();
-                        break;
-                    }
+//                    int processWirePacket = node->ProcessWirePacket(
+//                        GetCurrentTimeMillis(), -1, &addr_storage, buffer, n, jArr
+//                    );
+//                    if (processWirePacket != 0) {
+//                        std::cerr << "processWirePacket returned error code: " << processWirePacket << std::endl;
+//                        //node->Shutdown();
+//                        break;
+//                    }
                 } else {
                     //node->Shutdown();
                     break;
@@ -131,24 +121,4 @@ public:
     }
 };
 
-//int main() {
-//    ZeroTierOneService service;
-//    UdpConn udpConn(&service);
-//
-//    // Start listening for UDP packets
-//    udpConn.Start();
-//
-//    // Simulate sending a packet
-//    AssignedAddress address = {"127.0.0.1", 9999};
-//    std::vector<char> data = {'H', 'e', 'l', 'l', 'o'};
-//    udpConn.OnSendPacketRequested(0, address, data, 0);
-//
-//    // Simulate the process running for a while
-//    std::this_thread::sleep_for(std::chrono::seconds(5));
-//
-//    // Close the connection
-//    udpConn.Close();
-//
-//    return 0;
-//}
 #endif //ZEROTIERBOX_UDPCONN_H

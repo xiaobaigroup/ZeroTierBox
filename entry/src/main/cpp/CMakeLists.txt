@@ -64,4 +64,7 @@ target_link_libraries(${PROJECT_NAME} ${link_libs} hilog_ndk.z)
 include_directories(
     ${include_dirs}
 )
-add_library(ZeroTierBox SHARED native/init.cpp)
+add_library(ZeroTierBox SHARED native/init.cpp native/tun/ztService.cpp native/tun/TunTapAdapter.cpp)
+
+target_link_libraries(ZeroTierBox ${PROJECT_NAME} hilog_ndk.z)
+target_include_directories(ZeroTierBox PUBLIC ${include_dirs})

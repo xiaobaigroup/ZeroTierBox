@@ -5,76 +5,83 @@
 // please include "napi/native_api.h".
 #include "ztService.h"
 #include "TunTapAdapter.h"
+#include <cstdint>
 
- void ZeroTierOneService::Start(int64_t networkId) {
-        // Initialize UDP communication
-        if (!udpCom) {
-            udpCom = std::make_shared<UdpConn>(node.get());
-            std::thread(&UdpConn::Start, udpCom).detach();
-        }
+void ZeroTierOneService::start(int64_t networkId) {
+    // Initialize UDP communication
+    if (!udpCom) {
+        udpCom = std::make_shared<UdpConn>(node.get());
+        std::thread(&UdpConn::Start, udpCom).detach();
+    }
 
-        // Initialize Node
-        if (!node) {
-            node = std::make_shared<Node>(networkId);
-            //node->NodeInit();
-           //tunTapAdapter = std::make_shared<TunTapAdapter>(this, networkId, node.get());
-        }
+    // Initialize Node
+    if (!node) {
+        node = std::make_shared<Node>(GetCurrentTimeMillis());
+        node->Init(this->dataStore.get(), this->dataStore.get(), this->udpCom.get(),this, this->tunTapAdapter.get(), this, nullptr);
+        tunTapAdapter = std::make_shared<TunTapAdapter>(this, networkId);
+    }
 
-        // Start background task thread
-        std::thread([this]() {
-            while (!interrupted) {
-                int64_t currentTime = GetCurrentTimeMillis();
-                int64_t taskDeadline = nextBackgroundTaskDeadline - currentTime;
-                if (taskDeadline <= 0) {
-                    //node->ProcessBackgroundTasks(currentTime);
-                    nextBackgroundTaskDeadline = currentTime + 1000; // Assume the next task is due in 1000ms
+    // Start background task thread
+    std::thread([this]() {
+        while (!interrupted) {
+            int64_t taskDeadline = nextBackgroundTaskDeadline;
+            int64_t currentTime = GetCurrentTimeMillis();
+            int64_t cmp = taskDeadline - currentTime;
+            if (cmp <= 0) {
+                std::vector<long> newDeadline = {0}; 
+                ZT_ResultCode taskResult = node->ProcessBackgroundTasks(currentTime,newDeadline);
+                std::lock_guard<std::mutex> lock(mutex); 
+                nextBackgroundTaskDeadline = newDeadline[0];
+                if(taskResult != ZT_RESULT_OK){
+                      //Log.e(TAG, "Error on processBackgroundTasks: " + taskResult.toString());
+                    shutdown();
                 }
-                std::this_thread::sleep_for(std::chrono::milliseconds(100));
             }
-        }).detach();
-
-        joinNetwork(networkId);
-    }
-
-    void ZeroTierOneService::joinNetwork(int64_t networkId) {
-        if (!node) {
-            std::cerr << "Can't join network if ZeroTier isn't running\n";
-            return;
+            int time = cmp > 0 ? taskDeadline - currentTime : 100;
+            std::this_thread::sleep_for(std::chrono::milliseconds(time));
         }
-        // Logic to join the network
-        std::cout << "Joining network with ID: " << networkId << std::endl;
-    }
+    }).detach();
 
-    void ZeroTierOneService::LeaveNetwork(int64_t networkId) {
-        if (node) {
-            std::cout << "Leaving network with ID: " << networkId << std::endl;
-            // Logic to leave the network
-        }
-    }
+    joinNetwork(networkId);
+}
 
-    void ZeroTierOneService::Shutdown() {
-        interrupted = true;
-        if (udpCom) {
-            udpCom->Close();
-        }
-        if (node) {
-            node->Close();
-        }
-//        if (tunTapAdapter) {
-//           // tunTapAdapter->Close();
-//        }
+void ZeroTierOneService::joinNetwork(int64_t networkId) {
+    if (!node) {
+        std::cerr << "Can't join network if ZeroTier isn't running\n";
+        return;
     }
+    // Logic to join the network
+    std::cout << "Joining network with ID: " << networkId << std::endl;
+    node->Join(networkId);
+}
 
-    void ZeroTierOneService::OnEvent(const std::string& event) {
-        std::cout << "Event: " << event << std::endl;
+void ZeroTierOneService::leaveNetwork(int64_t networkId) {
+    if (node) {
+        std::cout << "Leaving network with ID: " << networkId << std::endl;
+        // Logic to leave the network 
     }
+    node->Leave(networkId);
+}
 
-int main() {
-    // Example usage of ZeroTierOneService
-    ZeroTierOneService ztService;
-    int64_t networkId = 12345;
-    ztService.Start(networkId);
-    std::this_thread::sleep_for(std::chrono::seconds(5)); // Simulate service running
-    ztService.Shutdown();
-    return 0;
+void ZeroTierOneService::shutdown() {
+    interrupted = true;
+    if (udpCom) {
+        udpCom->Close();
+    }
+    if (node) {
+        node->Close();
+    }
+    if (tunTapAdapter) {
+        tunTapAdapter->close();
+    }
+}
+void ZeroTierOneService::setNextBackgroundTaskDeadline(int64_t j){
+    std::lock_guard<std::mutex> lock(mutex); 
+    this->nextBackgroundTaskDeadline = j;
+}
+ZT_VirtualNetworkConfig* ZeroTierOneService::getVirtualNetworkConfig(int64_t netId){
+   return node->networkConfig(netId);
+}
+void ZeroTierOneService::OnEvent(const std::string& event) {
+    std::cout << "Event: " << event << std::endl;
 }

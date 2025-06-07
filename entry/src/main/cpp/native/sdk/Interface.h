@@ -6,11 +6,10 @@
 
 #ifndef ZEROTIERBOX_INTERFACE_H
 #define ZEROTIERBOX_INTERFACE_H
-#include <iostream>
+#include "ZeroTierOne.h"
 #include <vector>
 #include <string>
 
-// Forward declarations
 class AssignedAddress;
 class VirtualNetworkConfig;
 class Event;
@@ -20,14 +19,14 @@ class VirtualNetworkConfigOperation;
 class DataStoreGetListener {
 public:
     virtual ~DataStoreGetListener() {}
-    virtual int64_t OnDataStoreGet(const std::string &name, std::vector<uint8_t> &outBuffer) = 0;
+    virtual int64_t OnDataStoreGet(const std::string &name, void * buffer, unsigned int bufferLength) = 0;
 };
 
 // DataStorePutListener 抽象类
 class DataStorePutListener {
 public:
     virtual ~DataStorePutListener() {}
-    virtual int OnDataStorePut(const std::string &name, const std::vector<uint8_t> &buffer, bool secure) = 0;
+    virtual int OnDataStorePut(const std::string &name, const void *buffer, int bufferLength, bool secure) = 0;
     virtual int OnDelete(const std::string &name) = 0;
 };
 
@@ -35,15 +34,22 @@ public:
 class VirtualNetworkFrameListener {
 public:
     virtual ~VirtualNetworkFrameListener() {}
-    virtual void OnVirtualNetworkFrame(int64_t nwid, int64_t srcMac, int64_t destMac, int64_t etherType,
-                                        int64_t vlanId, const std::vector<uint8_t> &frameData) = 0;
+    virtual void onVirtualNetworkFrame(
+        int64_t networkId, 
+        int64_t srcMac, 
+        int64_t destMac, 
+        int etherType, 
+        int vlanId,
+        const void * frameData,
+        unsigned int frameSize
+    ) = 0;
 };
 
 // EventListener 抽象类
 class EventListener {
 public:
     virtual ~EventListener() {}
-    virtual void OnEvent(const Event &event) = 0;
+    virtual void OnEvent(const ZT_Event &event) = 0;
     virtual void OnTrace(const std::string &message) = 0;
 };
 
@@ -51,8 +57,10 @@ public:
 class VirtualNetworkConfigListener {
 public:
     virtual ~VirtualNetworkConfigListener() {}
-    virtual int OnNetworkConfigurationUpdated(int64_t nwid, VirtualNetworkConfigOperation op,
-                                               const VirtualNetworkConfig *config) = 0;
+    virtual int OnNetworkConfigurationUpdated(
+        int64_t nwid, 
+        enum ZT_VirtualNetworkConfigOperation op,
+        const ZT_VirtualNetworkConfig *config) = 0;
 };
 
 // PathChecker 抽象类
@@ -67,8 +75,13 @@ public:
 class PacketSender {
 public:
     virtual ~PacketSender() {}
-    virtual int OnSendPacketRequested(int64_t localSocket, const AssignedAddress *remoteAddr,
-                                      const std::vector<uint8_t> &packetData, int ttl) = 0;
+    virtual int OnSendPacketRequested(
+        int64_t localSocket, 
+        const struct sockaddr_storage *remoteAddr,
+        const void* packetData,
+        unsigned int packetLength,
+        unsigned int ttl
+        ) = 0;
 };
 
 #endif //ZEROTIERBOX_INTERFACE_H

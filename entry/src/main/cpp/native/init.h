@@ -7,6 +7,7 @@
 #ifndef ZEROTIERBOX_INIT_H
 #define ZEROTIERBOX_INIT_H
 
+#include "ztService.h"
 class init {
 
 };

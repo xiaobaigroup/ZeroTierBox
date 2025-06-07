@@ -6,6 +6,7 @@
 
 #ifndef ZEROTIERBOX_NDPTABLE_H
 #define ZEROTIERBOX_NDPTABLE_H
+#include "utils.h"
 #include <iostream>
 #include <map>
 #include <string>
@@ -172,7 +173,7 @@ public:
         std::vector<uint8_t> longBytes = longToBytes(j);
         std::memcpy(&bArr[66], &longBytes[2], 6);
 
-        uint16_t checksum = calculateChecksum(bArr);
+        uint16_t checksum = utils::calculateChecksum(bArr);
         std::memcpy(&bArr[42], &checksum, 2);
 
         for (int i = 0; i < 40; i++) {
@@ -208,18 +209,7 @@ public:
         }
         return bytes;
     }
-
-    static uint16_t calculateChecksum(const std::vector<uint8_t>& buffer) {
-        uint32_t sum = 0;
-        for (size_t i = 0; i < buffer.size(); i += 2) {
-            uint16_t word = (buffer[i] << 8) | buffer[i + 1];
-            sum += word;
-            if (sum > 0xFFFF) {
-                sum = (sum & 0xFFFF) + 1;
-            }
-        }
-        return ~sum;
-    }
+   
 };
 
 //int main() {

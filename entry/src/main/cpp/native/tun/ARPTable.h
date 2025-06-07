@@ -176,20 +176,6 @@ public:
     }
 };
 
-// Example usage
-//int main() {
-//    ARPTable arpTable;
-//
-//    std::string ip = "192.168.1.1";
-//    int64_t mac = 0x112233445566;
-//    arpTable.setAddress(ip, mac);
-//
-//    std::string queryIP = "192.168.1.1";
-//    int64_t macForIP = arpTable.getMacForAddress(queryIP);
-//
-//    std::cout << "MAC for IP " << queryIP << ": " << std::hex << macForIP << std::dec << std::endl;
-//
-//    return 0;
-//}
+
 
 #endif //ZEROTIERBOX_ARPTABLE_H

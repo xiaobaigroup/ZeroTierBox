@@ -21,7 +21,7 @@ public:
     Route(const std::string& address, int prefix, const std::string& gateway)
         : Address(address), Prefix(prefix), Gateway(gateway) {}
     // Function to check if an IP address belongs to the route
-    bool BelongsToRoute(const std::string& ip) const {
+    bool belongsToRoute(const std::string& ip) const {
         return AddressToRoute(ip, Prefix) == AddressToRoute(Address, Prefix);
     }
 
@@ -51,16 +51,4 @@ private:
     }
 };
 
-//int main() {
-//    Route route("192.168.1.0", 24, "192.168.1.1");
-//
-//    std::string ip = "192.168.1.100";
-//    if (route.BelongsToRoute(ip)) {
-//        std::cout << ip << " belongs to the route." << std::endl;
-//    } else {
-//        std::cout << ip << " does not belong to the route." << std::endl;
-//    }
-//
-//    return 0;
-//}
 #endif //ZEROTIERBOX_ROUTE_H

@@ -9,10 +9,14 @@
 #include <string>
 #include <map>
 #include <memory>
+#include "DataStore.h"
 #include "UdpConn.h"
 #include "Node.h"
+#include "TunTapAdapter.h"
+class  Node;
+class  TunTapAdapter;
 
-class ZeroTierOneService {
+class ZeroTierOneService: EventListener, VirtualNetworkConfigListener {
 public:
     std::map<int64_t, std::shared_ptr<UdpConn>> virtualNetworkConfigMap;
     int64_t nextBackgroundTaskDeadline;
@@ -21,7 +25,9 @@ public:
     bool isRouteViaZeroTier;
     std::shared_ptr<UdpConn> udpCom;
     std::shared_ptr<Node> node;
-    //std::shared_ptr<TunTapAdapter> tunTapAdapter;
+    std::shared_ptr<DataStore> dataStore;
+    std::shared_ptr<TunTapAdapter> tunTapAdapter;
+    std::mutex mutex;
 
     ZeroTierOneService()
         : nextBackgroundTaskDeadline(0),
@@ -30,13 +36,19 @@ public:
           isRouteViaZeroTier(false),
           udpCom(nullptr),
           node(nullptr)
-    {}
+            
+    {
+        this->dataStore = std::make_shared<DataStore>("", false);
+    }
 
-    void Start(int64_t networkId);
+    void start(int64_t networkId);
     void joinNetwork(int64_t networkId);
-    void LeaveNetwork(int64_t networkId);
-    void Shutdown();
+    void leaveNetwork(int64_t networkId);
+    void shutdown();
     void OnEvent(const std::string& event);
+    
+    void setNextBackgroundTaskDeadline(int64_t j);
+    ZT_VirtualNetworkConfig* getVirtualNetworkConfig(int64_t networkId);
 };
 
 
