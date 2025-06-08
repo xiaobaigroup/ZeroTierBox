@@ -16,7 +16,7 @@
 #include "ARPTable.h"
 #include "NDPTable.h"
 #include "Route.h"
-
+#include "Interface.h"
 class ZeroTierOneService;
 
 #define ARP_PACKET 2054
@@ -135,6 +135,7 @@ public:
     void handleIPv4Packet(std::vector<uint8_t> packetData);
     void handleIPv6Packet(std::vector<uint8_t> packetData);
     Route* routeForDestination(const std::string& destAddress);
+    void clearRouteMap();
 };
 
 

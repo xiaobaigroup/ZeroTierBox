@@ -6,119 +6,26 @@
 
 #ifndef ZEROTIERBOX_UDPCONN_H
 #define ZEROTIERBOX_UDPCONN_H
-#include "ARPEntry.h"
-#include <iostream>
-#include <thread>
-#include <chrono>
-#include <cstring>
-#include <arpa/inet.h>
-#include <unistd.h>
-#include <vector>
-#include <atomic>
-#include <netinet/in.h>
-#include "Node.h"
 
-class Node;
+#include "ARPEntry.h"
+#include <thread>
+#include <Node.h>
+#include "Interface.h"
+class ZeroTierOneService;
 
 class UdpConn: public PacketSender {
 public:
-    UdpConn(Node* node) : node(node), interrupted(false) {
-        // Create a UDP socket
-        fd = socket(AF_INET, SOCK_DGRAM, 0);
-        if (fd < 0) {
-            std::cerr << "Error creating socket!" << std::endl;
-            exit(1);
-        }
-
-        // Set up the server address
-        memset(&serverAddr, 0, sizeof(serverAddr));
-        serverAddr.sin_family = AF_INET;
-        serverAddr.sin_addr.s_addr = INADDR_ANY;
-        serverAddr.sin_port = htons(0); // Choose a random port
-    }
+    UdpConn(ZeroTierOneService* ztService);
+    ZeroTierOneService* ztService;
     int fd;
     struct sockaddr_in serverAddr;
     Node* node;
     std::atomic<bool> interrupted;
     std::thread listenThread;
     int OnSendPacketRequested(int64_t localSocket, const struct sockaddr_storage* remoteAddr,
-                                       const void* packetData,unsigned int packetLength, unsigned int ttl) override  {
-        if (fd < 0) {
-            std::cerr << "Attempted to send packet on a null socket" << std::endl;
-            return -1;
-        }
-
-        //std::cout << "Sent " << bArr.size() << " bytes to " << remoteAddr->Address << ":" << remoteAddr->Port << std::endl;
-
-        struct sockaddr_in destAddr;
-        memset(&destAddr, 0, sizeof(destAddr));
-        ssize_t sentBytes = sendto(fd, packetData, packetLength, 0, (struct sockaddr*)&destAddr, sizeof(destAddr));
-        if (sentBytes < 0) {
-            std::cerr << "Error sending UDP packet!" << std::endl;
-            return -1;
-        }
-        return 0;
-    }
-
-    void Start() {
-        std::cout << "UDP Listen Started." << std::endl;
-
-        // Bind socket
-        if (bind(fd, (struct sockaddr*)&serverAddr, sizeof(serverAddr)) < 0) {
-            std::cerr << "Bind failed!" << std::endl;
-            return;
-        }
-
-        listenThread = std::thread([this]() {
-            char buffer[16384];
-            struct sockaddr_in remoteAddr;
-            socklen_t addrLen = sizeof(remoteAddr);
-            long jArr[1] = {0};
-
-            while (!interrupted.load()) {
-                ssize_t n = recvfrom(fd, buffer, sizeof(buffer), 0, (struct sockaddr*)&remoteAddr, &addrLen);
-                if (n < 0) {
-                    std::cerr << "Error receiving UDP packet!" << std::endl;
-                    continue;
-                }
-
-                std::string remoteAddress = inet_ntoa(remoteAddr.sin_addr);
-                int remotePort = ntohs(remoteAddr.sin_port);
-
-                std::cout << "Got " << n << " Bytes From: " << remoteAddress << ":" << remotePort << std::endl;
-                if (node != nullptr) {
-                    sockaddr_storage addr_storage;
-                    std::memset(&addr_storage, 0, sizeof(addr_storage));
-                    std::memcpy(&addr_storage, &remoteAddr, sizeof(remoteAddr));
-//                    int processWirePacket = node->ProcessWirePacket(
-//                        GetCurrentTimeMillis(), -1, &addr_storage, buffer, n, jArr
-//                    );
-//                    if (processWirePacket != 0) {
-//                        std::cerr << "processWirePacket returned error code: " << processWirePacket << std::endl;
-//                        //node->Shutdown();
-//                        break;
-//                    }
-                } else {
-                    //node->Shutdown();
-                    break;
-                }
-
-                std::cout << "setDealine: " << jArr[0] << std::endl;
-                //node->SetNextBackgroundTaskDeadline(jArr[0]);
-            }
-            std::cout << "UDP Listen Thread Ended." << std::endl;
-        });
-    }
-
-    void Close() {
-        interrupted.store(true);
-        if (listenThread.joinable()) {
-            listenThread.join();
-        }
-        if (fd >= 0) {
-            close(fd);
-        }
-    }
+                                       const void* packetData,unsigned int packetLength, unsigned int ttl) override;
+    void start();
+    void close();
 };
 
 #endif //ZEROTIERBOX_UDPCONN_H

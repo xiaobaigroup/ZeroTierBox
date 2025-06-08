@@ -6,7 +6,7 @@
   "author": "",
   "license": "",
   "dependencies": {
-    "libzerotier.so": "file:./src/main/cpp/libzerotier"
+    "libzerotierbox.so": "file:./src/main/cpp/libzerotierbox"
   }
 }
 

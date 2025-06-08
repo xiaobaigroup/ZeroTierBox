@@ -4,7 +4,9 @@
 // Node APIs are not fully supported. To solve the compilation error of the interface cannot be found,
 
 #include "TunTapAdapter.h"
-
+#include "ztService.h"
+#undef LOG_TAG
+#define LOG_TAG  "TunTapAdapter"
 
 TunTapAdapter::TunTapAdapter(ZeroTierOneService* service, int64_t networkId):service(service),
     networkId(networkId), 
@@ -28,7 +30,9 @@ void TunTapAdapter::close() {
         ndpTable->Stop();
     }
 }
-
+void TunTapAdapter::clearRouteMap(){
+    routeMap.clear();
+}
 void TunTapAdapter::start(int fd) {
     tun_fd = fd;
     if (!arpTable) {
@@ -37,19 +41,18 @@ void TunTapAdapter::start(int fd) {
     if (!ndpTable) {
         ndpTable = new NDPTable();
     }
-    std::cout << TUN_TAP_ADAPTER_TAG << " TUN Receive Thread Started" << std::endl;
-    
+    OH_LOG_INFO(LOG_APP, "TUN Receive Thread Started");
     char buffer[32767];
     while (!interrupted) {
         bool noDataRead = true;
         int readCount = read(tun_fd, buffer, sizeof(buffer));
         if (readCount < 0) {
-            std::cerr << TUN_TAP_ADAPTER_TAG << " Failed to read from TUN device: " << strerror(errno) << std::endl;
+            OH_LOG_ERROR(LOG_APP, "Failed to read from TUN device: ", strerror(errno));
             std::this_thread::sleep_for(std::chrono::milliseconds(1000));
             continue;
         }
         if (readCount > 0) {
-            std::cout << TUN_TAP_ADAPTER_TAG << " Sending packet to ZeroTier. " << readCount << " bytes." << std::endl;
+            OH_LOG_INFO(LOG_APP, "Sending packet to ZeroTier. %{public}d bytes.", readCount);
             char* readData = buffer;
             int ret = write(tun_fd, buffer, readCount);
             
@@ -59,7 +62,7 @@ void TunTapAdapter::start(int fd) {
             } else if (ipVersion == 6) {
                 handleIPv6Packet(utils::voidPtrToVector(readData, ret));
             } else {
-                std::cerr << TUN_TAP_ADAPTER_TAG << " Unknown IP version" << std::endl;
+                OH_LOG_ERROR(LOG_APP, "Unknown IP version.", readCount);
             }
             noDataRead = false;
         }
@@ -67,7 +70,7 @@ void TunTapAdapter::start(int fd) {
             std::this_thread::sleep_for(std::chrono::milliseconds(10));
         }
     }
-    std::cout << TUN_TAP_ADAPTER_TAG << " TUN Receive Thread Ended" << std::endl;
+    OH_LOG_INFO(LOG_APP, "TUN Receive Thread Ended");
 }
 void TunTapAdapter::onVirtualNetworkFrame(int64_t networkId, int64_t srcMac, int64_t destMac, int etherType, int vlanId, const void* frameData, unsigned int frameSize)
 {
@@ -80,7 +83,7 @@ void TunTapAdapter::onVirtualNetworkFrame(int64_t networkId, int64_t srcMac, int
 //                  << " VLAN ID: " << vlanId << " Frame Length: " << frameData.size() << std::endl;
 
     if (etherType == ARP_PACKET) {
-        std::cout << TUN_TAP_ADAPTER_TAG << " Got ARP Packet" << std::endl;
+        OH_LOG_INFO(LOG_APP, "Got ARP Packet");
         
         ARPReplyData* arpReply = arpTable->processARPPacket(utils::voidPtrToVector(frameData, frameSize));
         if (arpReply->DestMac != 0 && !arpReply->DestAddress.empty()) {
@@ -98,22 +101,22 @@ void TunTapAdapter::onVirtualNetworkFrame(int64_t networkId, int64_t srcMac, int
                 std::vector<uint8_t> packetData = arpTable->GetReplyPacket(networkConfig->mac, arpReply->DestMac, localV4Address, arpReply->DestAddress);
                 ZT_ResultCode result = node->ProcessVirtualNetworkFrame(time(0), networkId, networkConfig->mac, srcMac, ARP_PACKET, 0, packetData, &nextDeadline[0]);
                 if (result != ZT_RESULT_OK) {
-                    std::cerr << TUN_TAP_ADAPTER_TAG << " Error sending ARP packet: " << result << std::endl;
+                    OH_LOG_INFO(LOG_APP, "Error sending ARP packet: %{public}d", result);
                     return;
                 }
-                std::cout << TUN_TAP_ADAPTER_TAG << " ARP Reply Sent!" << std::endl;
+                OH_LOG_INFO(LOG_APP, "ARP Reply Sent!");
             }
         }
     }
     else if (etherType == IPV4_PACKET) {
-        std::cout << TUN_TAP_ADAPTER_TAG << " Got IPv4 packet. Length: " << frameSize << " Bytes" << std::endl;
+        OH_LOG_INFO(LOG_APP, "Got IPv4 packet. Length: %{public}d Bytes", frameSize);
         try {
             std::string sourceIP = utils::getSourceIP(utils::voidPtrToVector(frameData, frameSize));
             if (!sourceIP.empty()) {
                 if (isIPv4Multicast(sourceIP)) {
                     auto result = node->MulticastSubscribe(networkId, multicastAddressToMAC(sourceIP), 0);
                     if (result != ZT_RESULT_OK) {
-                        std::cerr << "Error when calling multicastSubscribe: " << static_cast<int>(result) << std::endl;
+                        OH_LOG_ERROR(LOG_APP, "Error when calling multicastSubscribe: %{public}d", static_cast<int>(result));
                     }
                 } else {
                     arpTable->setAddress(sourceIP, srcMac);
@@ -122,18 +125,18 @@ void TunTapAdapter::onVirtualNetworkFrame(int64_t networkId, int64_t srcMac, int
             write(tun_fd, frameData, frameSize);
             // this.out.write(frameData); // 需要实现数据写入 VPN Socket
         } catch (const std::exception& e) {
-            std::cerr << "Error writing data to vpn socket: " << e.what() << std::endl;
+             OH_LOG_ERROR(LOG_APP, "Error writing data to vpn socket: %{public}s ", e.what());
         }
     }
     else if (etherType == IPV6_PACKET) {
-        std::cout << TUN_TAP_ADAPTER_TAG << " Got IPv6 packet. Length: " << frameSize << " Bytes" << std::endl;
+        OH_LOG_INFO(LOG_APP, "Got IPv6 packet. Length: %{public}d Bytes", frameSize);
         try {
             std::string sourceIP = utils::getSourceIP(utils::voidPtrToVector(frameData, frameSize));
             if (!sourceIP.empty()) {
                 if (isIPv6Multicast(sourceIP)) {
                     auto result = node->MulticastSubscribe(networkId, multicastAddressToMAC(sourceIP), 0);
                     if (result != ZT_RESULT_OK) {
-                        std::cerr << "Error when calling multicastSubscribe: " << static_cast<int>(result) << std::endl;
+                         OH_LOG_ERROR(LOG_APP, "Error when calling multicastSubscribe: %{public}d", static_cast<int>(result));
                     }
                 } else {
                     ndpTable->setAddress(sourceIP, srcMac);
@@ -141,9 +144,10 @@ void TunTapAdapter::onVirtualNetworkFrame(int64_t networkId, int64_t srcMac, int
             }
              write(tun_fd, frameData, frameSize);
         } catch (const std::exception& e) {
-            std::cerr << "Error writing data to vpn socket: " << e.what() << std::endl;
+           OH_LOG_ERROR(LOG_APP, "Error writing data to vpn socket: %{public}s ", e.what());
         }
     } else {
+            OH_LOG_ERROR(LOG_APP, "Unknown Packet Type Received:  ");
         //std::cerr << TUN_TAP_ADAPTER_TAG << " Unknown Packet Type Received: 0x" << std::hex << (frameData[12] << 8 | frameData[13]) << std::endl;
     }
    
@@ -155,20 +159,20 @@ void TunTapAdapter::handleIPv4Packet(std::vector<uint8_t> packetData) {
     
     ZT_VirtualNetworkConfig* virtualNetworkConfig = service->getVirtualNetworkConfig(networkId);
     if (virtualNetworkConfig == nullptr) {
-        //log.Println(TunTapAdapterTag, "has no network config yet")
+        OH_LOG_ERROR(LOG_APP, "has no network config yet");
         return;
     } else if (destIP.empty()) {
-        //log.Println(TunTapAdapterTag, "destAddress is null")
+        OH_LOG_ERROR(LOG_APP, "destAddress is null ");
         return;
     } else if (sourceIP.empty()) {
-        //log.Println(TunTapAdapterTag, "sourceAddress is null")
+        OH_LOG_ERROR(LOG_APP, "sourceAddress is null ");
         return;
     }
     bool isMulticast  = false;
     if (isIPv4Multicast(destIP)) {
         int result = node->MulticastSubscribe(networkId, multicastAddressToMAC(destIP), 0);
         if (result != 0) {
-            std::cout << "Error when calling multicastSubscribe\n";
+            OH_LOG_ERROR(LOG_APP, "Error when calling multicastSubscribe");
         }
         isMulticast = true;
     } else {
@@ -193,7 +197,7 @@ void TunTapAdapter::handleIPv4Packet(std::vector<uint8_t> packetData) {
         destIP = gateway;
     }
     if (localV4Address.empty()) {
-        std::cout << "Couldn't determine local address\n";
+        OH_LOG_ERROR(LOG_APP, "Couldn't determine local address");
         return;
     }
     int64_t destMac = 0;
@@ -203,9 +207,9 @@ void TunTapAdapter::handleIPv4Packet(std::vector<uint8_t> packetData) {
         destMac = (isMulticast ? multicastAddressToMAC(destIP) : arpTable->getMacForAddress(destIP));
         int result = node->ProcessVirtualNetworkFrame(0, networkId, localMac, destMac, IPV4_PACKET, 0, packetData, nextDeadline.data());
         if (result != 0) {
-            std::cout << "Error calling processVirtualNetworkFrame\n";
+            OH_LOG_ERROR(LOG_APP, "Error calling processVirtualNetworkFrame");
         } else {
-            std::cout << "Packet sent to ZT\n";
+            OH_LOG_INFO(LOG_APP, "Packet sent to ZT");
         }
         service->setNextBackgroundTaskDeadline(nextDeadline[0]);
     } else {
@@ -213,7 +217,7 @@ void TunTapAdapter::handleIPv4Packet(std::vector<uint8_t> packetData) {
         packetData = arpTable->GetRequestPacket(localMac, localV4Address, destIP);
         int result = node->ProcessVirtualNetworkFrame(0, networkId, localMac, destMac,ARP_PACKET, 0, packetData, nextDeadline.data());
         if (result != 0) {
-            std::cout << "Error sending ARP packet\n";
+          OH_LOG_ERROR(LOG_APP, "Error sending ARP packet");
         }
         service->setNextBackgroundTaskDeadline(nextDeadline[0]);
     }

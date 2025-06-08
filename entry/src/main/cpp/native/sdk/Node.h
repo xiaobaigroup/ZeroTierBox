@@ -8,14 +8,13 @@
 #define ZEROTIERBOX_NODE_H
 #include "Interface.h"
 #include "Peer.h"
-#include "ztService.h"
 #include <iostream>
 #include <string>
 #include <mutex>
 
 struct Version;
 
-class Node {
+ class Node {
     static std::mutex nodeMapMutex;
     static std::unordered_map<int64_t, Node*> nodeMap; 
     static int ZT_StateGetFunction(
@@ -170,8 +169,7 @@ static int ZT_PathLookupFunction(
     return 1;
 }
 public:
-    Node(long  id): nodeId(id), inited(false){
-    }
+    Node(long id): nodeId(id), inited(false){ }
     ZT_Node* ztRef;
     int64_t nodeId;
     bool inited;
@@ -207,24 +205,23 @@ public:
         callbacks.eventCallback = &ZT_EventCallback;
         callbacks.pathCheckFunction = &ZT_PathCheckFunction;
         callbacks.pathLookupFunction = &ZT_PathLookupFunction;
-        int now = GetCurrentTimeMillis();
         ZT_ResultCode rc = ZT_Node_new(
             &ztRef,
             this,
             NULL,
             &callbacks,
-            (int64_t)now);
+            nodeId);
+        finishInitializing();
         return rc;
     }
     
-    void* findZTNode(int64_t nodeId) {
-          std::lock_guard<std::mutex> lock(nodeMapMutex);
+    ZT_Node* findZTNode(int64_t nodeId) {
+        std::lock_guard<std::mutex> lock(nodeMapMutex);
         if (nodeMap.find(nodeId) != nodeMap.end()) {
-            nodeMap[nodeId]->ztRef;
+            return nodeMap[nodeId]->ztRef;
         }
         return nullptr;
     }
-    
    
     // 判断是否已初始化
     bool IsInited() {
@@ -241,11 +238,20 @@ public:
         inited = false;
     }
     
-    bool finishInitializing(void* nodeRef){
-         std::lock_guard<std::mutex> lock(nodeMapMutex);
-        this->ztRef = nodeRef;
-        this->inited = true;
+    bool finishInitializing(){
+        std::lock_guard<std::mutex> lock(nodeMapMutex);
+        if (nodeMap.find(nodeId) != nodeMap.end()) {
+            //
+            // already in map
+            //
+            //LOGE("Cannot finish initializing; node is already in map");
+            return false;
+        }
+        nodeMap.insert(std::make_pair(nodeId, this));
+        inited = true;
+        return true;
     }
+    
     int64_t Address();
     ZT_NodeStatus Status();
     
@@ -312,7 +318,7 @@ public:
 
 };
 
-inline  std::mutex Node::nodeMapMutex; 
+inline std::mutex Node::nodeMapMutex; 
 inline std::unordered_map<int64_t, Node*> Node::nodeMap; 
 
 #endif //ZEROTIERBOX_NODE_H

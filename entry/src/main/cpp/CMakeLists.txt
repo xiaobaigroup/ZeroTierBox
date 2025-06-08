@@ -60,11 +60,18 @@ endif()
 target_include_directories(${PROJECT_NAME} PUBLIC ${include_dirs} )
 target_link_libraries(${PROJECT_NAME} ${link_libs} hilog_ndk.z)
 
+set(CMAKE_CXX_STANDARD 20)
 
 include_directories(
     ${include_dirs}
 )
-add_library(ZeroTierBox SHARED native/init.cpp native/tun/ztService.cpp native/tun/TunTapAdapter.cpp)
+add_library(zerotierbox SHARED
+native/napi_init.cpp
+native/tun/ztService.cpp
+native/tun/TunTapAdapter.cpp
+native/tun/UdpConn.cpp
+native/NapiUtils.cpp
+)
 
-target_link_libraries(ZeroTierBox ${PROJECT_NAME} hilog_ndk.z)
-target_include_directories(ZeroTierBox PUBLIC ${include_dirs})
+target_link_libraries(zerotierbox ${PROJECT_NAME} hilog_ndk.z libace_napi.z.so )
+target_include_directories(zerotierbox PUBLIC ${include_dirs})

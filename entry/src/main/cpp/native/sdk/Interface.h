@@ -50,7 +50,6 @@ class EventListener {
 public:
     virtual ~EventListener() {}
     virtual void OnEvent(const ZT_Event &event) = 0;
-    virtual void OnTrace(const std::string &message) = 0;
 };
 
 // VirtualNetworkConfigListener 抽象类

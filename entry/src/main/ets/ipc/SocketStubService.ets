@@ -3,7 +3,7 @@ import { RpcRequest, ZeroTierRpcType } from './RpcRequest';
 import { JSON, util } from '@kit.ArkTS';
 import json from '@ohos.util.json';
 import { common, Context } from '@kit.AbilityKit';
-import libzerotier from 'libzerotier.so';
+import libzerotier from 'libzerotierbox.so';
 import VpnService, { VpnConfig } from '../service/VpnService';
 import { Network, NetworkConfig } from '../model/NetworkConfig';
 
