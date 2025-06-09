@@ -4,13 +4,15 @@ import { JSON, util } from '@kit.ArkTS';
 import json from '@ohos.util.json';
 import { common, Context } from '@kit.AbilityKit';
 import libzerotier from 'libzerotierbox.so';
-import VpnService, { VpnConfig } from '../service/VpnService';
+import VpnService, { RouteInfo, VpnConfig } from '../service/VpnService';
 import { Network, NetworkConfig } from '../model/NetworkConfig';
+import { VirtualNetworkConfig } from '../sdk/VirtualNetworkConfig';
 
 export class  SocketStubService{
   server: socket.LocalSocketServer = socket.constructLocalSocketServerInstance();
   clientPool: Map<number, socket.LocalSocketConnection>
   context: Context
+  vpnStarted: boolean = false;
   constructor(context: Context) {
     this.context = context
     this.clientPool = new Map()
@@ -105,19 +107,30 @@ export class  SocketStubService{
   }
   async startVpn(network:string,  ipv6: boolean, changed:(status: number, networkId: string)=>void){
     let net = JSON.parse(network) as Network
-    libzerotier.StartNetwork(net.networkId, (key, value)=>{
-      console.log("StartNetwork ", key, JSON.stringify(value))
-      changed(value["networkStatus"], net.networkId)
-      if (value["changed"]){
-        const vpnConfig = JSON.parse(value["tunnelConfig"]) as VpnConfig
-        //VpnService.addDnsService(net.networkConfig, vpnConfig, ipv6)
-        VpnService.StartVpn(this.context, value["udpFd"], vpnConfig,).then((tunFd: number)=>{
-          libzerotier.UpdateTunnelConfig(net.networkId, tunFd)
-        })
+    libzerotier.StartNetwork(net.networkId, async (s, fd)=>{
+        let status = s;
+        let socketFd = fd
+        console.log("StartNetwork ", status, socketFd)
+        const vn = JSON.parse(libzerotier.GetVirtualNetworkConfig(net.networkId)) as VirtualNetworkConfig
+        changed(vn.status, net.networkId)
+        if (vn.status == 1 && !this.vpnStarted){
+          this.vpnStarted = true;
+          if(vn.assignedAddresses.length > 0){
+            const vpnConfig = new VpnConfig(vn.assignedAddresses[0].address, vn.assignedAddresses[0].port)
+            vn.routes.forEach(d => {
+              const ss = d.split("/")
+              vpnConfig.routes.push(new RouteInfo(ss[0], parseInt(ss[1])))
+            })
+            VpnService.addDnsService(net.networkConfig, vpnConfig, ipv6)
+            VpnService.StartVpn(this.context, 1, vpnConfig,).then((tunFd: number)=>{
+              libzerotier.UpdateTunnelConfig(net.networkId, tunFd)
+            })
+          }
       }
     })
   }
   async stopVpn(networkId:string){
+    this.vpnStarted = false;
     await libzerotier.LeaveNetwork(networkId)
     await VpnService.stopVpn()
   }

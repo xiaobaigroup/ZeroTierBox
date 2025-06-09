@@ -1,3 +1,6 @@
 [submodule "entry/src/main/cpp/zerotier"]
 	path = entry/src/main/cpp/zerotier
 	url = https://github.com/kaaass/ZeroTierOne.git
+[submodule "entry/src/main/cpp/json"]
+	path = entry/src/main/cpp/json
+	url = https://github.com/nlohmann/json.git

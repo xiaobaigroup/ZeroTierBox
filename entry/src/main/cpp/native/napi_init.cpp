@@ -1,19 +1,67 @@
 #include "napi/native_api.h"
 #include "NapiUtils.h"
 #include "ztService.h"
+#include <nlohmann/json.hpp>
+
+
 static ZeroTierOneService* ztService = new ZeroTierOneService();
 
 napi_threadsafe_function networkUpdated;
 struct CallbackInfo{
     int status;
+    int socketFd;
 };
+static CallbackInfo callbackInfo;
+
+
+std::string networkToJson(ZT_VirtualNetworkConfig &config){
+    nlohmann::json assignedAddr;
+    for (int i=0; i< config.assignedAddressCount; i++) {
+        std::string ip = utils::getIPString(config.assignedAddresses[i]);
+        int port = utils::getPort(config.assignedAddresses[i]);
+        assignedAddr.push_back({ {"address", ip}, {"port", port} });
+    }
+    nlohmann::json routes ;
+    for (int i=0; i< config.routeCount; i++) {
+        std::string ip = utils::getIPString(config.routes[i].target);
+        int port = utils::getPort(config.routes[i].target);
+        routes.emplace_back((ip + "/" + std::to_string(port)));
+    }
+    nlohmann::json dns;
+    for (int i = 0; i < ZT_MAX_DNS_SERVERS; i++) {
+        if (&config.dns.server_addr[i] != nullptr) {
+            std::string ip = utils::getIPString(config.dns.server_addr[i]);
+            int port = utils::getPort(config.dns.server_addr[i]);
+            dns.push_back({ {"address", ip}, {"port", port} });
+        }
+    }
+    nlohmann::json vnc = {
+            {"nwid", config.nwid},
+            {"mac", config.mac},
+            {"name", config.name},
+            {"status", config.status},
+            {"dhcp", config.dhcp},
+            {"bridge", config.bridge},
+            {"broadcastEnabled", config.broadcastEnabled},
+            {"portError", config.portError},
+            {"netconfRevision", config.netconfRevision},
+            {"assignedAddresses", assignedAddr},
+            {"routes", routes},
+            {"dns", {
+                    {"domain", config.dns.domain},
+                    {"server_addr", dns }
+                }
+            }
+    };
+    return vnc.dump();
+}
+
 
 void networkUpdatedJsCb(napi_env env, napi_value jsCallback, void *context, void *data) {
     CallbackInfo* info = (CallbackInfo*) data;
-    napi_value args[1] = {nullptr};
-    napi_create_int32(env, info->status, &args[0]);
-    napi_call_function(env, nullptr, jsCallback,
-        1, args, nullptr);
+    napi_value args[2] = { NapiUtils::toNapiValue(env, info->status),NapiUtils::toNapiValue(env, info->socketFd) };
+    
+    napi_call_function(env, nullptr, jsCallback, 2, args, nullptr);
 }
 
 
@@ -22,8 +70,10 @@ static napi_value StartNetwork(napi_env env, napi_callback_info info)
     SETUP_NAPI_ARGS(env, info, 2);
     DEFINE_NAPI_ARG(std::string, networkId, env, args[0]);
     long value = std::stoul(networkId, nullptr, 16);
-    ztService->start(value, [](std::string dd){
-        napi_call_threadsafe_function(networkUpdated, nullptr, napi_tsfn_nonblocking);
+    ztService->start(value, [](int status, int socketFd){
+        callbackInfo.status = status;
+        callbackInfo.socketFd = socketFd;
+        napi_call_threadsafe_function(networkUpdated, &callbackInfo, napi_tsfn_nonblocking);
     });
     napi_value resname;
     napi_create_string_latin1(env,"ddd", NAPI_AUTO_LENGTH, &resname);
@@ -77,7 +127,12 @@ static napi_value GetVirtualNetworkConfig(napi_env env, napi_callback_info info)
     DEFINE_NAPI_ARG(std::string, networkId, env, args[0]);
     long value = std::stoul(networkId, nullptr, 16);
     ZT_VirtualNetworkConfig* config = ztService->getVirtualNetworkConfig(value);
+    if (config != nullptr) {
+        std::string json = networkToJson(*config);
+        return NapiUtils::toNapiValue<std::string>(env, json);
+    }
     return nullptr;
+ 
 }
 static napi_value GetNetworkConfigs(napi_env env, napi_callback_info info)
 {

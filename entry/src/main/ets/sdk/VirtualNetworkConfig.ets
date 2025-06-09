@@ -1,7 +1,6 @@
 import { Context } from "@ohos.arkui.UIContext";
 import { IpAddress, VirtualNetworkDNS } from "./VirtualNetworkDNS";
 
-
 enum VirtualNetworkConfigOperation {
   VIRTUAL_NETWORK_CONFIG_OPERATION_UP = 1,
   VIRTUAL_NETWORK_CONFIG_OPERATION_CONFIG_UPDATE = 2,
@@ -109,9 +108,9 @@ export class VirtualNetworkConfig {
   readonly broadcastEnabled: boolean;
   readonly portError: number;
   readonly netconfRevision: number;
-  readonly assignedAddresses: IpAddress[]; // 使用字符串数组代替 InetSocketAddress[]
-  readonly routes: string[]; // 假设 VirtualNetworkRoute 是一个字符串数组
-  readonly dns: VirtualNetworkDNS; // 假设 VirtualNetworkDNS 是字符串类型
+  readonly assignedAddresses: IpAddress[];
+  readonly routes: string[];
+  readonly dns: VirtualNetworkDNS;
 
   constructor(
     nwid: number,

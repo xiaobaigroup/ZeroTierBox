@@ -14,7 +14,7 @@
 #include "TunTapAdapter.h"
 #include "hilog/log.h"
 
-typedef void (*NetworkChanged)(std::string);
+typedef void (*NetworkChanged)(int, int);
 
 class ZeroTierOneService: EventListener, VirtualNetworkConfigListener {
 public:

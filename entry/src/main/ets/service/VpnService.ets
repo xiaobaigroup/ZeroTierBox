@@ -19,12 +19,15 @@ class AddressWithPrefix {
     this.prefixLength = prefixLength;
   }
 }
-class RouteInfo{
-  interface: string = "";
-  destination: AddressWithPrefix = new AddressWithPrefix(new Address("10.242.0.0",1), 1);
+export class RouteInfo{
+  interface: string = "vpn-tun";
+  destination: AddressWithPrefix
   gateway: Address = new Address("",1);
   hasGateway: boolean = false;
   isDefaultRoute: boolean = false;
+  constructor(ip:string, prefix: number) {
+    this.destination = new AddressWithPrefix(new Address(ip,1), prefix);
+  }
 }
 export class VpnConfig {
   addresses: AddressWithPrefix[];

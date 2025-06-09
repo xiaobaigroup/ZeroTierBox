@@ -5,6 +5,7 @@
 // please include "napi/native_api.h".
 #include "ztService.h"
 #include "TunTapAdapter.h"
+#include "Route.h"
 #include <cstdint>
 #undef LOG_TAG
 #define LOG_TAG  "ZTSevices"
@@ -20,8 +21,9 @@ void ZeroTierOneService::start(int64_t networkId, NetworkChanged nc) {
     if (!node) {
         node = std::make_shared<Node>(GetCurrentTimeMillis());
         udpCom->node = node.get();
+        tunTapAdapter = std::make_shared<TunTapAdapter>(this, networkId, node.get());
         node->Init(this->dataStore.get(), this->dataStore.get(), this->udpCom.get(),this, this->tunTapAdapter.get(), this, nullptr);
-        tunTapAdapter = std::make_shared<TunTapAdapter>(this, networkId);
+  
         std::thread(&UdpConn::start, udpCom).detach();
     }
 
@@ -33,7 +35,6 @@ void ZeroTierOneService::start(int64_t networkId, NetworkChanged nc) {
             int64_t currentTime = GetCurrentTimeMillis();
             int64_t cmp = taskDeadline - currentTime;
             if (cmp <= 0) {
-                OH_LOG_INFO(LOG_APP, "processBackgroundTasks: %{public}d", cmp);
                 ZT_ResultCode taskResult = node->ProcessBackgroundTasks(currentTime, newDeadline);
                 std::lock_guard<std::mutex> lock(mutex); 
                 nextBackgroundTaskDeadline = newDeadline[0];
@@ -88,10 +89,8 @@ void ZeroTierOneService::OnEvent(const ZT_Event& event) {
     OH_LOG_INFO(LOG_APP,  "Event: %{public}d", event);
 }
 int ZeroTierOneService::OnNetworkConfigurationUpdated(int64_t nwid, enum ZT_VirtualNetworkConfigOperation op, const ZT_VirtualNetworkConfig *config){
-     OH_LOG_INFO(LOG_APP,  "OnNetworkConfigurationUpdated: %{public}d", op);
-    if(op == ZT_VIRTUAL_NETWORK_CONFIG_OPERATION_CONFIG_UPDATE){
-        _networkChanged("xxx");
-    }
+    OH_LOG_INFO(LOG_APP,  "OnNetworkConfigurationUpdated: %{public}d", op);
+    _networkChanged(op, this->udpCom->fd);
     return 0;
 }
 void ZeroTierOneService::updateTunnelConfig(int64_t netid, int tunFd){
@@ -100,5 +99,28 @@ void ZeroTierOneService::updateTunnelConfig(int64_t netid, int tunFd){
 		return;
 	}
     tunTapAdapter->clearRouteMap();
+    
+    for (int i = 0; i < virtualNetworkConfig->assignedAddressCount; ++i){
+        struct sockaddr_storage address = virtualNetworkConfig->assignedAddresses[i];
+        if (address.ss_family == AF_INET){
+            std::string localV4Address = utils::getIPString(address);
+            int cidr = utils::getPort(address);
+            std::string r = utils::addressToRoute(localV4Address, cidr);
+            Route* route = new Route(r, cidr);
+            tunTapAdapter->addRouteAndNetwork(route, netid);
+        }
+    }
+    for (int i = 0; i < virtualNetworkConfig->routeCount; ++i){
+        struct sockaddr_storage address = virtualNetworkConfig->routes[i].target;
+        if (address.ss_family == AF_INET){
+            std::string localV4Address = utils::getIPString(address);
+            int cidr = utils::getPort(address);
+            std::string r = utils::addressToRoute(localV4Address, cidr);
+            Route* route = new Route(r, cidr);
+            tunTapAdapter->addRouteAndNetwork(route, netid);
+        }
+    }
+
+    
     tunTapAdapter->start(tunFd);
 }

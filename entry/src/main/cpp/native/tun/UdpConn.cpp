@@ -99,7 +99,7 @@ void UdpConn::start() {
                 node->Close();
                 break;
             }
-            OH_LOG_INFO(LOG_APP, "setDeadline : %{public}ld", jArr[0]);
+            //OH_LOG_INFO(LOG_APP, "setDeadline : %{public}ld", jArr[0]);
             ztService->setNextBackgroundTaskDeadline(jArr[0]);
         }
         OH_LOG_INFO(LOG_APP, "UDP Listen Thread Ended.");

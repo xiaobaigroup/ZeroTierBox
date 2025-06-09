@@ -117,7 +117,7 @@ inline int64_t multicastAddressToMAC(const std::string& ipAddress) {
 
 class TunTapAdapter: public VirtualNetworkFrameListener {
 public:
-    TunTapAdapter(ZeroTierOneService* service, int64_t networkId);
+    TunTapAdapter(ZeroTierOneService* service, int64_t networkId, Node* node);
 private:
     ZeroTierOneService* service;
     int64_t networkId;
@@ -136,6 +136,7 @@ public:
     void handleIPv6Packet(std::vector<uint8_t> packetData);
     Route* routeForDestination(const std::string& destAddress);
     void clearRouteMap();
+    void addRouteAndNetwork(Route* route, uint64_t netid);
 };
 
 

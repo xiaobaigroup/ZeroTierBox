@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"log"
 	"net"
-	"reflect"
 	"time"
 
 	"github.com/xiaobai/zeroTier/native/bridge.go"
@@ -221,16 +220,10 @@ func (s *ZeroTierOneService) OnNetworkConfigurationUpdated(networkId int64, op s
 		break
 	case sdk.VIRTUAL_NETWORK_CONFIG_OPERATION_CONFIG_UPDATE:
 		log.Println(ZeroTierTag, "Network Config Update!")
-		old := s.GetVirtualNetworkConfig(networkId)
 		s.SetVirtualNetworkConfig(networkId, config)
-		tunConfig := s.GetTunnelConfig(networkId)
-		jsonData, _ := json.Marshal(tunConfig)
 		bridge.SendEvent(bridge.OnNetworkUpdated, map[string]any{
-			"udpFd":         s.udpCom.fd,
-			"changed":       !reflect.DeepEqual(old, config),
-			"networkName":   config.Name,
-			"networkStatus": int(config.Status),
-			"tunnelConfig":  string(jsonData),
+			"socketFd":         s.udpCom.fd,
+			"status": op,
 		})
 		break
 	case sdk.VIRTUAL_NETWORK_CONFIG_OPERATION_DOWN:

@@ -8,9 +8,9 @@
 #undef LOG_TAG
 #define LOG_TAG  "TunTapAdapter"
 
-TunTapAdapter::TunTapAdapter(ZeroTierOneService* service, int64_t networkId):service(service),
+TunTapAdapter::TunTapAdapter(ZeroTierOneService* service, int64_t networkId, Node* node):service(service),
     networkId(networkId), 
-    node(nullptr), 
+    node(node), 
     routeMap(), 
     arpTable(nullptr),
     ndpTable(nullptr), 
@@ -41,36 +41,40 @@ void TunTapAdapter::start(int fd) {
     if (!ndpTable) {
         ndpTable = new NDPTable();
     }
-    OH_LOG_INFO(LOG_APP, "TUN Receive Thread Started");
-    char buffer[32767];
-    while (!interrupted) {
-        bool noDataRead = true;
-        int readCount = read(tun_fd, buffer, sizeof(buffer));
-        if (readCount < 0) {
-            OH_LOG_ERROR(LOG_APP, "Failed to read from TUN device: ", strerror(errno));
-            std::this_thread::sleep_for(std::chrono::milliseconds(1000));
-            continue;
-        }
-        if (readCount > 0) {
-            OH_LOG_INFO(LOG_APP, "Sending packet to ZeroTier. %{public}d bytes.", readCount);
-            char* readData = buffer;
-            int ret = write(tun_fd, buffer, readCount);
-            
-            int ipVersion = utils::getIPVersion(readData);
-            if (ipVersion == 4) {
-                handleIPv4Packet(utils::voidPtrToVector(readData, ret));
-            } else if (ipVersion == 6) {
-                handleIPv6Packet(utils::voidPtrToVector(readData, ret));
-            } else {
-                OH_LOG_ERROR(LOG_APP, "Unknown IP version.", readCount);
+
+    std::thread([this]() {
+        OH_LOG_INFO(LOG_APP, "TUN Receive Thread Started");
+        char buffer[32767];
+        while (!interrupted) {
+            bool noDataRead = true;
+            int readCount = read(tun_fd, buffer, sizeof(buffer));
+            if (readCount < 0) {
+                OH_LOG_ERROR(LOG_APP, "Failed to read from TUN device: ", strerror(errno));
+                std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+                continue;
             }
-            noDataRead = false;
+            if (readCount > 0) {
+                OH_LOG_INFO(LOG_APP, "Sending packet to ZeroTier. %{public}d bytes.", readCount);
+                char* readData = buffer;
+                int ret = write(tun_fd, buffer, readCount);
+                
+                int ipVersion = utils::getIPVersion(readData);
+                if (ipVersion == 4) {
+                    handleIPv4Packet(utils::voidPtrToVector(readData, ret));
+                } else if (ipVersion == 6) {
+                    handleIPv6Packet(utils::voidPtrToVector(readData, ret));
+                } else {
+                    OH_LOG_ERROR(LOG_APP, "Unknown IP version.", readCount);
+                }
+                noDataRead = false;
+            }
+            if (noDataRead) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            }
         }
-        if (noDataRead) {
-            std::this_thread::sleep_for(std::chrono::milliseconds(10));
-        }
-    }
-    OH_LOG_INFO(LOG_APP, "TUN Receive Thread Ended");
+        OH_LOG_INFO(LOG_APP, "TUN Receive Thread Ended");
+    }).detach();
+  
 }
 void TunTapAdapter::onVirtualNetworkFrame(int64_t networkId, int64_t srcMac, int64_t destMac, int etherType, int vlanId, const void* frameData, unsigned int frameSize)
 {
@@ -311,13 +315,17 @@ void TunTapAdapter::handleIPv6Packet(std::vector<uint8_t> packetData) {
 //            }
 //        }
 }
- Route* TunTapAdapter::routeForDestination(const std::string& destAddress) {
-    //std::lock_guard<std::mutex> lock(routeMutex);  // Ensure thread safety
+Route* TunTapAdapter::routeForDestination(const std::string& destAddress) {
+   
     for (auto& routeEntry : routeMap) {
         if (routeEntry.first->belongsToRoute(destAddress)) {
             return routeEntry.first;
         }
     }
     return nullptr;
+}
+void TunTapAdapter::addRouteAndNetwork(Route* route, uint64_t netid) {
+        //std::lock_guard<std::mutex> lock(routeMutex);  // Ensure thread safety
+      routeMap[route] = netid;
 }
 

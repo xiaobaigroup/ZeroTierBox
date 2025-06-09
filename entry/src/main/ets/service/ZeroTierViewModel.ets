@@ -28,11 +28,11 @@ export class ZeroTierViewModel{
     await this.networkRepo.init(context)
     await this.moonOrbitRepo.init(this.networkRepo.store)
   }
-  startNetwork(net: Network, callback:()=>void){
+  async startNetwork(net: Network, callback:()=>void){
     this.currentNetwork = net
     const ztConfig = AppStorage.get<ZTConfig>("ztConfig") ?? new ZTConfig()
-    this.updateZt(ztConfig)
-    SocketProxyService.startNetwork(net, ztConfig.disableIPv6, (res)=>{
+    await this.updateZt(ztConfig)
+    await SocketProxyService.startNetwork(net, ztConfig.disableIPv6, (res)=>{
       callback()
       if(res){
         this.updateNetwork(net)
@@ -47,8 +47,8 @@ export class ZeroTierViewModel{
   getNetworkConfig(net: Network): Promise<VirtualNetworkConfig | undefined>{
     return SocketProxyService.getNetworkConfig(net.networkId);
   }
-  updateZt(ztConfig: ZTConfig){
-    SocketProxyService.updateZTConfig(this.context!.filesDir, this.currentNetwork?.networkConfig?.routeViaZeroTier ?? false, ztConfig.disableIPv6, ztConfig.customPlanet )
+  async updateZt(ztConfig: ZTConfig){
+    await SocketProxyService.updateZTConfig(this.context!.filesDir, this.currentNetwork?.networkConfig?.routeViaZeroTier ?? false, ztConfig.disableIPv6, ztConfig.customPlanet )
   }
   async updateNetwork(net: Network){
     let vn = await this.getNetworkConfig(net);

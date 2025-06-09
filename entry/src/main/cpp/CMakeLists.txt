@@ -64,6 +64,7 @@ set(CMAKE_CXX_STANDARD 20)
 
 include_directories(
     ${include_dirs}
+    json/include
 )
 add_library(zerotierbox SHARED
 native/napi_init.cpp

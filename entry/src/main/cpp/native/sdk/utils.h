@@ -255,8 +255,10 @@ namespace utils {
     inline std::string addressToRouteNo0Route(const std::string address, int cidr) {
         std::vector<uint8_t> netmask = addressToNetmask(address, cidr);
         std::vector<uint8_t> rawAddress(netmask.size());
-    
+        utils::ipv4ToString(const std::vector<uint8_t> &ip)
         for (size_t i = 0; i < netmask.size(); i++) {
+        
+            //to
             rawAddress[i] = static_cast<uint8_t>(address[i] & netmask[i]);
         }
     

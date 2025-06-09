@@ -1,6 +1,6 @@
 
 export const UpdateZeroTier: (file: string, route: boolean, ipv6: boolean, custom: boolean) => number;
-export const StartNetwork: (netid: string, networkUpdated: (key:string, value: string) =>void) => number;
+export const StartNetwork: (netid: string, networkUpdated: (key: number, value: string) =>void) => number;
 
 export const LeaveNetwork: (netid: string) => Promise<boolean>;
 export const GetVirtualNetworkConfig: (netid: string) => string;

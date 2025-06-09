@@ -18,8 +18,8 @@ public:
     int Prefix;
     std::string Gateway;
 
-    Route(const std::string& address, int prefix, const std::string& gateway)
-        : Address(address), Prefix(prefix), Gateway(gateway) {}
+    Route(const std::string& address, int prefix)
+        : Address(address), Prefix(prefix), Gateway("") {}
     // Function to check if an IP address belongs to the route
     bool belongsToRoute(const std::string& ip) const {
         return AddressToRoute(ip, Prefix) == AddressToRoute(Address, Prefix);
