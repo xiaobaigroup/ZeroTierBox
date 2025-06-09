@@ -15,7 +15,6 @@ void ZeroTierOneService::start(int64_t networkId, NetworkChanged nc) {
     // Initialize UDP communication
     if (!udpCom) {
         udpCom = std::make_shared<UdpConn>(this);
-        std::thread(&UdpConn::start, udpCom).detach();
     }
     // Initialize Node
     if (!node) {
@@ -23,21 +22,19 @@ void ZeroTierOneService::start(int64_t networkId, NetworkChanged nc) {
         udpCom->node = node.get();
         node->Init(this->dataStore.get(), this->dataStore.get(), this->udpCom.get(),this, this->tunTapAdapter.get(), this, nullptr);
         tunTapAdapter = std::make_shared<TunTapAdapter>(this, networkId);
+        std::thread(&UdpConn::start, udpCom).detach();
     }
-  
 
     // Start background task thread
     std::thread([this]() {
         while (!interrupted) {
+            std::vector<long> newDeadline = {0}; 
             int64_t taskDeadline = nextBackgroundTaskDeadline;
             int64_t currentTime = GetCurrentTimeMillis();
             int64_t cmp = taskDeadline - currentTime;
-   
-           
             if (cmp <= 0) {
                 OH_LOG_INFO(LOG_APP, "processBackgroundTasks: %{public}d", cmp);
-                std::vector<long> newDeadline = {0}; 
-                ZT_ResultCode taskResult = node->ProcessBackgroundTasks(currentTime,newDeadline);
+                ZT_ResultCode taskResult = node->ProcessBackgroundTasks(currentTime, newDeadline);
                 std::lock_guard<std::mutex> lock(mutex); 
                 nextBackgroundTaskDeadline = newDeadline[0];
                 if(taskResult != ZT_RESULT_OK){
@@ -58,7 +55,6 @@ void ZeroTierOneService::joinNetwork(int64_t networkId) {
         OH_LOG_ERROR(LOG_APP, "Can't join network if ZeroTier isn't running\n");
         return;
     }
-    std:std::stringstream stream;
     OH_LOG_INFO(LOG_APP,  "Joining network with ID: %{public}d", networkId);
     node->Join(networkId);
 }
@@ -83,7 +79,6 @@ void ZeroTierOneService::shutdown() {
     }
 }
 void ZeroTierOneService::setNextBackgroundTaskDeadline(int64_t j){
-    std::lock_guard<std::mutex> lock(mutex); 
     this->nextBackgroundTaskDeadline = j;
 }
 ZT_VirtualNetworkConfig* ZeroTierOneService::getVirtualNetworkConfig(int64_t netId){

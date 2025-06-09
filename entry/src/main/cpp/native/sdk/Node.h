@@ -11,6 +11,8 @@
 #include <iostream>
 #include <string>
 #include <mutex>
+#undef LOG_TAG
+#define LOG_TAG  "Node"
 
 struct Version;
 
@@ -53,6 +55,7 @@ struct Version;
     
             if (!(0 <= res && res < sizeof(p))) {
                 //LOGE("snprintf error: %d", res);
+                OH_LOG_INFO(LOG_APP, "OnDataStoreGet: ${public}s",res);
                 return -101;
             }    
         return n->dataStoreGetListener->OnDataStoreGet(std::string(p), buffer, bufferLength);
@@ -93,7 +96,7 @@ static void ZT_StatePutFunction(
             return;
     }
     if (!(0 <= res && res < sizeof(p))) {
-            //LOGE("snprintf error: %d", res);
+         OH_LOG_INFO(LOG_APP, "OnDataStorePut: ${public}s",res);
         return;
     }
     if (bufferLength >= 0){
@@ -157,7 +160,7 @@ static int ZT_PathCheckFunction(
 	uint64_t,                         /* ZeroTier address */
 	int64_t,                          /* Local socket or -1 if unknown */
 	const struct sockaddr_storage *){
-        return -1;
+    return 1;
 }
 static int ZT_PathLookupFunction(
 	ZT_Node *,                        /* Node */

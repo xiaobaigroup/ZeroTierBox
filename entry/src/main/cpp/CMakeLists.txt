@@ -44,7 +44,7 @@ include_directories(
 )
 
 add_library(${PROJECT_NAME} SHARED ${src_files} ${core_src_glob})
-
+add_compile_definitions(-DZT_TRACE)
 if(APPLE)
     set_target_properties(${PROJECT_NAME} PROPERTIES SUFFIX ".jnilib")
 endif()

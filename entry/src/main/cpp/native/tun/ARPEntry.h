@@ -14,7 +14,7 @@
 static int64_t GetCurrentTimeMillis() {
     auto now = std::chrono::system_clock::now();
     auto epoch = now.time_since_epoch();
-    auto timestamp = std::chrono::duration_cast<std::chrono::seconds>(epoch).count();
+    auto timestamp = std::chrono::duration_cast<std::chrono::milliseconds>(epoch).count();
     return timestamp;
 }
 

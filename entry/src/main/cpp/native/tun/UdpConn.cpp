@@ -25,7 +25,7 @@ UdpConn::UdpConn(ZeroTierOneService* ztService): ztService(ztService), node(null
     memset(&serverAddr, 0, sizeof(serverAddr));
     serverAddr.sin_family = AF_INET;
     serverAddr.sin_addr.s_addr = INADDR_ANY;
-    serverAddr.sin_port = htons(0); // Choose a random port
+    serverAddr.sin_port = htons(9994); // Choose a random port
 }
   
 int UdpConn::OnSendPacketRequested(int64_t localSocket, const struct sockaddr_storage* remoteAddr,
@@ -37,6 +37,7 @@ int UdpConn::OnSendPacketRequested(int64_t localSocket, const struct sockaddr_st
     std::string remote = utils::getIPString(*remoteAddr);
     int  port = utils::getPort(*remoteAddr);
     OH_LOG_INFO(LOG_APP, "Sent %{public}d Bytes to: %{public}s: %{public}d", packetLength, remote.c_str(), port);
+  
     struct sockaddr_in remoteAddr1;
     remoteAddr1.sin_family = AF_INET; // 确保 sin_family 是 AF_INET
     remoteAddr1.sin_port = htons(port); // 设置目标端口
@@ -76,13 +77,21 @@ void UdpConn::start() {
             OH_LOG_INFO(LOG_APP, "Got %{public}d Bytes From: %{public}s : %{public}d", n, remoteAddress.c_str(), remotePort);
             if (node != nullptr) {
                 sockaddr_storage addr_storage;
-                std::memset(&addr_storage, 0, sizeof(addr_storage));
-                std::memcpy(&addr_storage, &remoteAddr, sizeof(remoteAddr));
+                struct sockaddr_in *addr_in = (struct sockaddr_in *)&addr_storage;
+                if (inet_pton(AF_INET, remoteAddress.c_str(), &addr_in->sin_addr) == 1) {
+                    addr_in->sin_family = AF_INET;
+                    addr_in->sin_port = htons(remotePort); // Set the port for IPv4
+                }
+                struct sockaddr_in6 *addr_in6 = (struct sockaddr_in6 *)&addr_storage;
+                if (inet_pton(AF_INET6, remoteAddress.c_str(), &addr_in6->sin6_addr) == 1) {
+                    addr_in6->sin6_family = AF_INET6;
+                    addr_in6->sin6_port = htons(remotePort); // Set the port for IPv6
+                }
                 int processWirePacket = node-> ProcessWirePacket(
                     GetCurrentTimeMillis(), -1, &addr_storage, buffer, n, jArr
                 );
                 if (processWirePacket != 0) {
-                     OH_LOG_ERROR(LOG_APP, "processWirePacket returned error code: %{public}d", processWirePacket);
+                    OH_LOG_ERROR(LOG_APP, "processWirePacket returned error code: %{public}d", processWirePacket);
                     node->Close();
                     break;
                 }

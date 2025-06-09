@@ -30,18 +30,7 @@ type PhysicalPath struct {
 	Address     *AssignedAddress `json:"address"`
 	Perferred   bool             `json:"perferred"`
 }
-type Node struct {
-	nodeId                       int64
-	inited                       bool
-	ztRef                        unsafe.Pointer
-	dataStoreGetListener         DataStoreGetListener
-	dataStorePutListener         DataStorePutListener
-	packetSender                 PacketSender
-	eventListener                EventListener
-	virtualNetworkFrameListener  VirtualNetworkFrameListener
-	virtualNetworkConfigListener VirtualNetworkConfigListener
-	pathChecker                  PathChecker
-}
+
 type Peer struct {
 	/**
 	 * ZeroTier address (40 bits)
@@ -386,6 +375,7 @@ func StateGetFunctionGo(node *C.ZT_Node, userData, threadData unsafe.Pointer,
 		fmt.Printf("StateGetFunctionGo error: %d", len(res))
 		return -101
 	}
+	return 0
 	fmt.Println("read file: ", id)
 	bytes := make([]byte, int64(bufferLength))
 	retval := ref.dataStoreGetListener.OnDataStoreGet(res, bytes)
@@ -425,10 +415,12 @@ func StatePutFunctionGo(node *C.ZT_Node, userData, threadData unsafe.Pointer,
 	default:
 		fmt.Println("Unknown state type")
 	}
+    return
 	if len(res) <= 0 {
 		fmt.Printf("StatePutFunctionGo error: %d", len(res))
 		return
 	}
+
 	if int(bufferLength) >= 0 {
 		fmt.Println("Write file: ", id)
 		bytes := C.GoBytes(buffer, bufferLength)
@@ -536,9 +528,9 @@ func PathCheckFunctionGo(
 	ref = findNode(ref.nodeId)
 	ret := ref.pathChecker.OnPathCheck(int64(address), int64(localSocket), newInetAddress(remoteAddress))
 	if ret {
-		return 1
+		return -1
 	} else {
-		return 1
+		return -1
 	}
 }
 

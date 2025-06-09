@@ -9,6 +9,7 @@
 #include "ZeroTierOne.h"
 #include <vector>
 #include <string>
+#include <hilog/log.h>
 
 class AssignedAddress;
 class VirtualNetworkConfig;
