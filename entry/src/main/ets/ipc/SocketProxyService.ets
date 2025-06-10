@@ -20,6 +20,7 @@ export class  SocketProxyService {
   async startNetwork(net: Network, ipv6: boolean, callback:(result: boolean) => void):Promise<boolean>{
     await this.callbackRequest(ZeroTierRpcType.StartNetwork, [JSON.stringify(net), ipv6], async (result: string)=>{
       const json = JSON.parse(result) as RpcResult
+      console.log("StartNetwork", json.result)
       const message = await ShowNetworkStatus(this.context!, json["result"] as number)
       if (json["result"] == VirtualNetworkStatus.NETWORK_STATUS_OK){
         callback(true)

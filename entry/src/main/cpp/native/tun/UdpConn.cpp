@@ -42,6 +42,7 @@ int UdpConn::OnSendPacketRequested(int64_t localSocket, const struct sockaddr_st
     remoteAddr1.sin_family = AF_INET; // 确保 sin_family 是 AF_INET
     remoteAddr1.sin_port = htons(port); // 设置目标端口
     inet_pton(AF_INET, remote.c_str(), &remoteAddr1.sin_addr); // 设置目标 IP 地址
+
     int sentBytes = sendto(fd, packetData, packetLength, 0, reinterpret_cast<struct sockaddr*>(&remoteAddr1), sizeof(remoteAddr1));
     if (sentBytes < 0) {
         OH_LOG_ERROR(LOG_APP, "Error sending UDP packet! %{public}s", strerror(errno));
@@ -71,7 +72,6 @@ void UdpConn::start() {
                 OH_LOG_ERROR(LOG_APP, "Error receiving UDP packet!");
                 continue;
             }
-
             std::string remoteAddress = inet_ntoa(remoteAddr.sin_addr);
             int remotePort = ntohs(remoteAddr.sin_port);
             OH_LOG_INFO(LOG_APP, "Got %{public}d Bytes From: %{public}s : %{public}d", n, remoteAddress.c_str(), remotePort);

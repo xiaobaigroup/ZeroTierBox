@@ -140,7 +140,34 @@ static napi_value GetNetworkConfigs(napi_env env, napi_callback_info info)
 }
 static napi_value GetPeers(napi_env env, napi_callback_info info)
 {
-    return nullptr;
+    if(ztService->node){
+        ZT_PeerList* peerList = ztService->node->Peers();
+        nlohmann::json peer;
+  
+        for (int i=0; i<  peerList->peerCount; i++) {
+            ZT_Peer p = peerList->peers[i];
+            std::string addr = utils::AddressToHex(p.address);
+              nlohmann::json paths;
+            for (int j=0; j < p.pathCount; j++) {
+                ZT_PeerPhysicalPath path = p.paths[i];
+                paths.push_back({ 
+                    {"address", {{"address", utils::getIPString(path.address)},{"port",utils::getPort(path.address)}}}, 
+                    {"perferred", path.preferred}, 
+                });
+            }
+            peer.push_back({ 
+                {"address", addr}, 
+                {"versionMajor", p.versionMajor}, 
+                {"versionMinor", p.versionMinor}, 
+                {"versionRev", p.versionRev}, 
+                {"latency", p.latency}, 
+                {"role", p.role},
+                {"paths", paths}
+            });
+        }
+        return NapiUtils::toNapiValue<std::string>(env, peer.dump());
+    }
+    return NapiUtils::toNapiValue<std::string>(env, "[]");
 }
 static napi_value Orbit(napi_env env, napi_callback_info info)
 {

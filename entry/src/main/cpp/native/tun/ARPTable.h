@@ -34,7 +34,7 @@ private:
     std::thread timeoutThread;
 
 public:
-    ARPTable() : running(true) {
+    ARPTable() : running(true), mutex() {
         timeoutThread = std::thread(&ARPTable::handleTimeouts, this);
     }
 
@@ -69,7 +69,6 @@ public:
     }
 
     void updateArpEntryTime(int64_t mac) {
-        std::lock_guard<std::mutex> lock(mutex);
         ARPEntry* arpEntry = &entriesMap[mac];
         if (arpEntry != nullptr) {
             arpEntry->UpdateTime();

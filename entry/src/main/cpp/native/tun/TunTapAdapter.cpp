@@ -14,6 +14,7 @@ TunTapAdapter::TunTapAdapter(ZeroTierOneService* service, int64_t networkId, Nod
     routeMap(), 
     arpTable(nullptr),
     ndpTable(nullptr), 
+    interrupted(false),
     tun_fd(-1)
     {
     }
@@ -56,13 +57,13 @@ void TunTapAdapter::start(int fd) {
             if (readCount > 0) {
                 OH_LOG_INFO(LOG_APP, "Sending packet to ZeroTier. %{public}d bytes.", readCount);
                 char* readData = buffer;
-                int ret = write(tun_fd, buffer, readCount);
+                // int ret = write(tun_fd, buffer, readCount);
                 
                 int ipVersion = utils::getIPVersion(readData);
                 if (ipVersion == 4) {
-                    handleIPv4Packet(utils::voidPtrToVector(readData, ret));
+                    handleIPv4Packet(utils::voidPtrToVector(readData, readCount));
                 } else if (ipVersion == 6) {
-                    handleIPv6Packet(utils::voidPtrToVector(readData, ret));
+                    handleIPv6Packet(utils::voidPtrToVector(readData, readCount));
                 } else {
                     OH_LOG_ERROR(LOG_APP, "Unknown IP version.", readCount);
                 }
@@ -79,18 +80,16 @@ void TunTapAdapter::start(int fd) {
 void TunTapAdapter::onVirtualNetworkFrame(int64_t networkId, int64_t srcMac, int64_t destMac, int etherType, int vlanId, const void* frameData, unsigned int frameSize)
 {
     std::vector<uint8_t> package = utils::voidPtrToVector(frameData, frameSize);
-//        std::cout << TUN_TAP_ADAPTER_TAG << " Got Virtual Network Frame. "
-//                  << " Network ID: " << utils::networkIdToString(networkId)
-//                  << " Source MAC: " << utils::macAddressToString(srcMac)
-//                  << " Dest MAC: " << utils::macAddressToString(destMac)
-//                  << " Ether type: " << utils::etherTypeToString(etherType)
-//                  << " VLAN ID: " << vlanId << " Frame Length: " << frameData.size() << std::endl;
+    OH_LOG_INFO(LOG_APP, 
+        "Got Virtual Network Frame. Network ID: %{public}s Source MAC: %{public}s Dest MAC: %{public}s Ether type: %{public}d VLAN ID: %{public}d",
+        utils::AddressToHex(networkId).c_str(), utils::AddressToHex(srcMac).c_str(), utils::AddressToHex(destMac).c_str(), etherType, frameSize
+    ); 
 
     if (etherType == ARP_PACKET) {
         OH_LOG_INFO(LOG_APP, "Got ARP Packet");
         
         ARPReplyData* arpReply = arpTable->processARPPacket(utils::voidPtrToVector(frameData, frameSize));
-        if (arpReply->DestMac != 0 && !arpReply->DestAddress.empty()) {
+        if (arpReply!= nullptr && arpReply->DestMac != 0 && !arpReply->DestAddress.empty()) {
             ZT_VirtualNetworkConfig* networkConfig = node->networkConfig(networkId);
             std::string localV4Address;
              for (int i = 0; i < networkConfig->assignedAddressCount; ++i){
@@ -115,7 +114,9 @@ void TunTapAdapter::onVirtualNetworkFrame(int64_t networkId, int64_t srcMac, int
     else if (etherType == IPV4_PACKET) {
         OH_LOG_INFO(LOG_APP, "Got IPv4 packet. Length: %{public}d Bytes", frameSize);
         try {
-            std::string sourceIP = utils::getSourceIP(utils::voidPtrToVector(frameData, frameSize));
+            std::string sourceIP = utils::getSourceIP(package);
+            std::string destIP = utils::getDestinationIP(package);
+           
             if (!sourceIP.empty()) {
                 if (isIPv4Multicast(sourceIP)) {
                     auto result = node->MulticastSubscribe(networkId, multicastAddressToMAC(sourceIP), 0);
@@ -126,8 +127,25 @@ void TunTapAdapter::onVirtualNetworkFrame(int64_t networkId, int64_t srcMac, int
                     arpTable->setAddress(sourceIP, srcMac);
                 }
             }
-            write(tun_fd, frameData, frameSize);
-            // this.out.write(frameData); // 需要实现数据写入 VPN Socket
+            std::string targetIp = "10.244.186.134";
+            if(sourceIP.starts_with("10.244") && destIP.starts_with("10.244")){
+                int i = 1;
+            }
+            if (package[9] == 1) {
+                // ohos 无法通过tunfd转发 手动转发
+                OH_LOG_ERROR(LOG_APP, "Wirte ICMP packet. %{public}s, %{public}s", sourceIP.c_str(), destIP.c_str());
+                write(tun_fd, frameData, frameSize);
+//                utils::modifyIPPacket(package, utils::ipStringToBytes(destIP),  utils::ipStringToBytes(sourceIP));
+//                handleIPv4Packet(package);
+            } else {
+                OH_LOG_INFO(LOG_APP, "Wirte Ipv4 packet. %{public}s, %{public}s", sourceIP.c_str(), destIP.c_str());
+                write(tun_fd, frameData, frameSize);
+//                if (destIP == targetIp) {
+//                    utils::modifyIPPacket(package,  utils::ipStringToBytes(destIP), utils::ipStringToBytes(sourceIP));
+//                    handleIPv4Packet(package);
+//                }
+            }
+            
         } catch (const std::exception& e) {
              OH_LOG_ERROR(LOG_APP, "Error writing data to vpn socket: %{public}s ", e.what());
         }
@@ -160,7 +178,8 @@ void TunTapAdapter::onVirtualNetworkFrame(int64_t networkId, int64_t srcMac, int
 void TunTapAdapter::handleIPv4Packet(std::vector<uint8_t> packetData) {
     std::string destIP = utils::getDestinationIP(packetData);
     std::string sourceIP = utils::getSourceIP(packetData);
-    
+      OH_LOG_ERROR(LOG_APP, "handleIPv4Packet %{public}s  %{public}s", destIP.c_str(), sourceIP.c_str());
+
     ZT_VirtualNetworkConfig* virtualNetworkConfig = service->getVirtualNetworkConfig(networkId);
     if (virtualNetworkConfig == nullptr) {
         OH_LOG_ERROR(LOG_APP, "has no network config yet");
@@ -207,6 +226,9 @@ void TunTapAdapter::handleIPv4Packet(std::vector<uint8_t> packetData) {
     int64_t destMac = 0;
     int64_t localMac = virtualNetworkConfig->mac;
     std::vector<int64_t> nextDeadline(1);
+    if(sourceIP.starts_with("10.244") && destIP.starts_with("10.244")){
+        int i = 1;
+    }
     if (isMulticast || arpTable->HasMacForAddress(destIP)) {
         destMac = (isMulticast ? multicastAddressToMAC(destIP) : arpTable->getMacForAddress(destIP));
         int result = node->ProcessVirtualNetworkFrame(0, networkId, localMac, destMac, IPV4_PACKET, 0, packetData, nextDeadline.data());
@@ -219,7 +241,7 @@ void TunTapAdapter::handleIPv4Packet(std::vector<uint8_t> packetData) {
     } else {
         destMac = utils::BROADCAST_MAC_ADDRESS;
         packetData = arpTable->GetRequestPacket(localMac, localV4Address, destIP);
-        int result = node->ProcessVirtualNetworkFrame(0, networkId, localMac, destMac,ARP_PACKET, 0, packetData, nextDeadline.data());
+        int result = node->ProcessVirtualNetworkFrame(0, networkId, localMac, destMac, ARP_PACKET, 0, packetData, nextDeadline.data());
         if (result != 0) {
           OH_LOG_ERROR(LOG_APP, "Error sending ARP packet");
         }

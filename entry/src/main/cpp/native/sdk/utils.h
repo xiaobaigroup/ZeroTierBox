@@ -12,6 +12,25 @@
 #include <string>
 
 namespace utils {
+    inline std::vector<uint8_t> ipStringToBytes(const std::string& ipString) {
+         // 尝试解析为IPv4
+        {
+            std::vector<uint8_t> bytes(4);
+            if (inet_pton(AF_INET, ipString.c_str(), bytes.data()) == 1) {
+                return bytes;
+            }
+        }
+    
+        // 尝试解析为IPv6
+        {
+            std::vector<uint8_t> bytes(16);
+            if (inet_pton(AF_INET6, ipString.c_str(), bytes.data()) == 1) {
+                return bytes;
+            }
+        }
+    
+        throw std::runtime_error("Invalid IP address format");
+    }
     inline std::vector<uint8_t> voidPtrToVector(const void* data, size_t length) {
         if (!data || length == 0) return {};
         
@@ -255,13 +274,10 @@ namespace utils {
     inline std::string addressToRouteNo0Route(const std::string address, int cidr) {
         std::vector<uint8_t> netmask = addressToNetmask(address, cidr);
         std::vector<uint8_t> rawAddress(netmask.size());
-        utils::ipv4ToString(const std::vector<uint8_t> &ip)
+        std::vector<uint8_t> ipBytes = utils::ipStringToBytes(address);
         for (size_t i = 0; i < netmask.size(); i++) {
-        
-            //to
-            rawAddress[i] = static_cast<uint8_t>(address[i] & netmask[i]);
+            rawAddress[i] = static_cast<uint8_t>(ipBytes[i] & netmask[i]);
         }
-    
         std::string route;
         for (const auto& byte : rawAddress) {
             route += std::to_string(byte) + ".";
@@ -273,7 +289,7 @@ namespace utils {
     // Function to get the network prefix
     inline std::string addressToRoute(const std::string& address, int cidr) {
         if (cidr == 0) {
-            return std::string(4 == 4 ? "0.0.0.0" : "::");
+            return std::string((address.find(':') == std::string::npos)? "0.0.0.0" : "::");
         }
         return addressToRouteNo0Route(address, cidr);
     }

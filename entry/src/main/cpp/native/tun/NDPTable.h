@@ -33,7 +33,7 @@ private:
     std::thread timeoutThread;
 
 public:
-    NDPTable() : running(true) {
+    NDPTable() : running(true), mutex() {
         timeoutThread = std::thread(&NDPTable::handleTimeouts, this);
     }
 

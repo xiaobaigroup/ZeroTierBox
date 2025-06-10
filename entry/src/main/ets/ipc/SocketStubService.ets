@@ -25,6 +25,7 @@ export class  SocketStubService{
     console.log("onRemoteMessageRequest: ", code, params);
     if (code == ZeroTierRpcType.StartNetwork){
         this.startVpn(params[0] as string, params[1] as boolean, (status)=>{
+          console.log("StartNetwork: ", status);
           this.sendClient(client, JSON.stringify({result: status}))
         })
     } else if (code == ZeroTierRpcType.OnEvent)
@@ -105,14 +106,14 @@ export class  SocketStubService{
       console.error("socketService", e.message)
     }
   }
-  async startVpn(network:string,  ipv6: boolean, changed:(status: number, networkId: string)=>void){
+  async startVpn(network:string,  ipv6: boolean, changed:(status: number)=>void){
     let net = JSON.parse(network) as Network
     libzerotier.StartNetwork(net.networkId, async (s, fd)=>{
         let status = s;
         let socketFd = fd
         console.log("StartNetwork ", status, socketFd)
         const vn = JSON.parse(libzerotier.GetVirtualNetworkConfig(net.networkId)) as VirtualNetworkConfig
-        changed(vn.status, net.networkId)
+        changed(vn.status)
         if (vn.status == 1 && !this.vpnStarted){
           this.vpnStarted = true;
           if(vn.assignedAddresses.length > 0){
@@ -122,7 +123,7 @@ export class  SocketStubService{
               vpnConfig.routes.push(new RouteInfo(ss[0], parseInt(ss[1])))
             })
             VpnService.addDnsService(net.networkConfig, vpnConfig, ipv6)
-            VpnService.StartVpn(this.context, 1, vpnConfig,).then((tunFd: number)=>{
+            VpnService.StartVpn(this.context, socketFd, vpnConfig,).then((tunFd: number)=>{
               libzerotier.UpdateTunnelConfig(net.networkId, tunFd)
             })
           }

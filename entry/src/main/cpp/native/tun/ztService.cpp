@@ -39,7 +39,7 @@ void ZeroTierOneService::start(int64_t networkId, NetworkChanged nc) {
                 std::lock_guard<std::mutex> lock(mutex); 
                 nextBackgroundTaskDeadline = newDeadline[0];
                 if(taskResult != ZT_RESULT_OK){
-                    OH_LOG_ERROR(LOG_APP, "Error on processBackgroundTasks: ");
+                    OH_LOG_ERROR(LOG_APP, "Error on processBackgroundTasks: %{public}d", taskResult);
                     shutdown();
                 }
             }
