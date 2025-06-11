@@ -7,7 +7,6 @@
 #ifndef ZEROTIERBOX_NODE_H
 #define ZEROTIERBOX_NODE_H
 #include "Interface.h"
-#include "Peer.h"
 #include <iostream>
 #include <string>
 #include <mutex>
@@ -256,8 +255,13 @@ public:
     }
     
     int64_t Address();
-    ZT_NodeStatus Status();
     
+    ZT_NodeStatus Status(){
+        ZT_Node* node = findZTNode(this->nodeId);
+        ZT_NodeStatus status;
+        ZT_Node_status(node, &status);
+        return status;
+    }
     ZT_PeerList* Peers(){
         ZT_Node* node = findZTNode(this->nodeId);
         return ZT_Node_peers(node);
@@ -266,6 +270,10 @@ public:
         ZT_Node* node = findZTNode(this->nodeId);
         ZT_ResultCode rc = ZT_Node_join(node, nwid, nullptr, nullptr);
         return rc;
+    }
+    ZT_ResultCode Orbit(int64_t moonWorldId, int64_t moonSeed){
+        ZT_Node* node = findZTNode(this->nodeId);
+        return  ZT_Node_orbit(node, nullptr, moonWorldId,moonSeed);
     }
     ZT_ResultCode Leave(int64_t nwid) {
         ZT_Node* node = findZTNode(this->nodeId);

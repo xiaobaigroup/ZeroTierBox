@@ -83,6 +83,8 @@ void ZeroTierOneService::setNextBackgroundTaskDeadline(int64_t j){
     this->nextBackgroundTaskDeadline = j;
 }
 ZT_VirtualNetworkConfig* ZeroTierOneService::getVirtualNetworkConfig(int64_t netId){
+    if (node == nullptr)
+        return nullptr;
    return node->networkConfig(netId);
 }
 void ZeroTierOneService::OnEvent(const ZT_Event& event) {
@@ -94,7 +96,7 @@ int ZeroTierOneService::OnNetworkConfigurationUpdated(int64_t nwid, enum ZT_Virt
     return 0;
 }
 void ZeroTierOneService::updateTunnelConfig(int64_t netid, int tunFd){
-     ZT_VirtualNetworkConfig* virtualNetworkConfig = getVirtualNetworkConfig(netid);
+    ZT_VirtualNetworkConfig* virtualNetworkConfig = getVirtualNetworkConfig(netid);
 	if (virtualNetworkConfig == nullptr) {
 		return;
 	}

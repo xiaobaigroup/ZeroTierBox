@@ -69,7 +69,6 @@ export class VpnService{
         console.log("VPNService", `protect: ${fd}`)
         await this.vpnConnection.protect(fd)
         tunFd = await this.vpnConnection.create(new VpnConfig(vpnConfig.addresses[0].address.address, vpnConfig.addresses[0].prefixLength))
-        await this.vpnConnection.protect(fd)
         console.log("VPNService", `获取tunFd: ${tunFd}`)
       }
       return tunFd;

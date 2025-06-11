@@ -103,7 +103,7 @@ public:
             return 0;
         }
 
-        std::string fullPath = fileDir + name;
+        std::string fullPath = fileDir + "/" + name;
         if (unlink(fullPath.c_str()) == 0) {
             return 1;
         } else {

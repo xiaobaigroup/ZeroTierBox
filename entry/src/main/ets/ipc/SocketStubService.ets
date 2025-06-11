@@ -24,9 +24,9 @@ export class  SocketStubService{
     let params = request.params
     console.log("onRemoteMessageRequest: ", code, params);
     if (code == ZeroTierRpcType.StartNetwork){
-        this.startVpn(params[0] as string, params[1] as boolean, (status)=>{
+        this.startVpn(params[0] as string, params[1] as boolean, async  (status)=>{
           console.log("StartNetwork: ", status);
-          this.sendClient(client, JSON.stringify({result: status}))
+          await this.sendClient(client, JSON.stringify({result: status}))
         })
     } else if (code == ZeroTierRpcType.OnEvent)
     {
@@ -37,7 +37,7 @@ export class  SocketStubService{
     else {
       switch (code){
         case ZeroTierRpcType.UpdateZTConfig : {
-          libzerotier.UpdateZeroTier(params[0] as string,params[1] as boolean, params[2] as boolean,params[3] as boolean)
+          libzerotier.UpdateZeroTier(params[0] as string,params[1] as boolean, params[2] as boolean, params[3] as boolean)
           this.sendClient(client, JSON.stringify({result: true}))
           break;
         }
@@ -106,17 +106,17 @@ export class  SocketStubService{
       console.error("socketService", e.message)
     }
   }
-  async startVpn(network:string,  ipv6: boolean, changed:(status: number)=>void){
+  async startVpn(network:string,  ipv6: boolean, changed:(status: number)=>Promise<void>){
     let net = JSON.parse(network) as Network
     libzerotier.StartNetwork(net.networkId, async (s, fd)=>{
         let status = s;
         let socketFd = fd
         console.log("StartNetwork ", status, socketFd)
         const vn = JSON.parse(libzerotier.GetVirtualNetworkConfig(net.networkId)) as VirtualNetworkConfig
-        changed(vn.status)
+        await changed(vn.status)
         if (vn.status == 1 && !this.vpnStarted){
           this.vpnStarted = true;
-          if(vn.assignedAddresses.length > 0){
+          if (vn.assignedAddresses.length > 0) {
             const vpnConfig = new VpnConfig(vn.assignedAddresses[0].address, vn.assignedAddresses[0].port)
             vn.routes.forEach(d => {
               const ss = d.split("/")
@@ -127,13 +127,14 @@ export class  SocketStubService{
               libzerotier.UpdateTunnelConfig(net.networkId, tunFd)
             })
           }
-      }
+        }
+
     })
   }
   async stopVpn(networkId:string){
     this.vpnStarted = false;
     await libzerotier.LeaveNetwork(networkId)
-    await VpnService.stopVpn()
+    VpnService.stopVpn()
   }
 }
 function sleepTime(timeout = 100): Promise<void>{

@@ -20,8 +20,6 @@ namespace utils {
                 return bytes;
             }
         }
-    
-        // 尝试解析为IPv6
         {
             std::vector<uint8_t> bytes(16);
             if (inet_pton(AF_INET6, ipString.c_str(), bytes.data()) == 1) {
@@ -56,7 +54,6 @@ namespace utils {
     }
     inline std::string getIPString(const struct sockaddr_storage& storage) {
         char ipStr[INET6_ADDRSTRLEN];  // Buffer to hold IP string
-    
         if (storage.ss_family == AF_INET) {  // IPv4
             struct sockaddr_in* addr = (struct sockaddr_in*)&storage;
             inet_ntop(AF_INET, &(addr->sin_addr), ipStr, sizeof(ipStr));
@@ -102,7 +99,6 @@ namespace utils {
     // 获取源IP地址
     inline std::string getSourceIP(const std::vector<uint8_t>& bArr) {
         int ipVersion = getIPVersion(bArr);
-        
         if (ipVersion == 4) {
             // IPv4: Extract the source IP from bytes 12-15
             if (bArr.size() < 16) {
@@ -143,7 +139,6 @@ namespace utils {
     inline uint16_t calculateChecksum(const std::vector<uint8_t>& data) {
         uint32_t sum = 0;
         const size_t len = data.size();
-        
         // 处理16-bit words
         for (size_t i = 0; i + 1 < len; i += 2) {
             sum += (data[i] << 8) | data[i + 1];
@@ -151,7 +146,6 @@ namespace utils {
                 sum -= 0xFFFF;
             }
         }
-        
         // 处理奇数长度的情况
         if (len % 2 != 0) {
             sum += data[len - 1] << 8;
@@ -159,7 +153,6 @@ namespace utils {
                 sum -= 0xFFFF;
             }
         }
-        
         return static_cast<uint16_t>(~sum & 0xFFFF);
     }
 
@@ -170,7 +163,6 @@ namespace utils {
         if (ipPacket.size() < 20) {
             throw std::runtime_error("IP packet is too short");
         }
-        
         const uint8_t version = getIPVersion(ipPacket);
         const size_t srcPos = (version == 4) ? 12 : 8;
         const size_t destPos = (version == 4) ? 16 : 24;
@@ -233,48 +225,103 @@ namespace utils {
     const uint64_t BROADCAST_MAC_ADDRESS = 0xffffffffffff;
 
     // Function to convert the IP address to subnet mask
-    inline std::vector<uint8_t> addressToNetmask(const std::string& ipAddress, int cidr) {
-        int length = (ipAddress.find(':') == std::string::npos) ? 4 : 16; // Check if it's IPv4 or IPv6
-        int subnetLength = (length * 8) - cidr;
+    inline std::vector<uint8_t> addressToNetmask(const std::vector<uint8_t>& address, int cidr) {
+        if (address.empty()) {
+            throw std::invalid_argument("Address cannot be empty");
+        }
+        
+        const size_t length = address.size();
+        const int subnetLength = static_cast<int>(length * 8) - cidr;
+        
+        // Create full mask (all bits set)
         std::vector<uint8_t> fullMasked(length, 0xFF);
-    
+        
         if (length == 4) {
-            // IPv4 Address
-            uint32_t mask = 0xFFFFFFFF;
-            mask >>= subnetLength;
-            mask <<= subnetLength;
-    
-            std::vector<uint8_t> netmask(4);
-            netmask[0] = (mask >> 24) & 0xFF;
-            netmask[1] = (mask >> 16) & 0xFF;
-            netmask[2] = (mask >> 8) & 0xFF;
-            netmask[3] = mask & 0xFF;
-            return netmask;
-        } else {
-            // IPv6 Address
-            if (cidr == 0) {
-                return std::vector<uint8_t>(length, 0); // CIDR 0 means all zeros
+            // IPv4 handling
+            uint32_t mask = 0;
+            for (const auto byte : fullMasked) {
+                mask = (mask << 8) | byte;
             }
-    
-            // Create a vector to hold the shifted result
-            std::vector<uint8_t> netmask(length, 0);
-    
-            int full_bits = length * 8;
-            for (int i = 0; i < full_bits; ++i) {
-                if (i < subnetLength) {
-                    // Set the first subnetLength bits to 1 (network portion)
-                    netmask[i / 8] |= (1 << (7 - (i % 8)));
+            
+            mask = (mask >> subnetLength) << subnetLength;
+            
+            std::vector<uint8_t> result(4);
+            for (int i = 3; i >= 0; --i) {
+                result[i] = static_cast<uint8_t>(mask & 0xFF);
+                mask >>= 8;
+            }
+            return result;
+        } else {
+            // IPv6 handling
+            if (cidr == 0) {
+                return std::vector<uint8_t>(length, 0);
+            }
+            
+            // Convert to big integer
+            std::vector<uint8_t> shiftedAddress = fullMasked;
+            
+            // Right shift then left shift to clear the low bits
+            // This is equivalent to Java's BigInteger operations
+            int bytesToShift = subnetLength / 8;
+            int bitsToShift = subnetLength % 8;
+            
+            // Right shift
+            if (bytesToShift > 0) {
+                std::rotate(shiftedAddress.rbegin(), shiftedAddress.rbegin() + bytesToShift, shiftedAddress.rend());
+                std::fill(shiftedAddress.begin(), shiftedAddress.begin() + bytesToShift, 0);
+            }
+            
+            if (bitsToShift > 0) {
+                for (size_t i = 0; i < shiftedAddress.size(); ++i) {
+                    if (i < shiftedAddress.size() - 1) {
+                        shiftedAddress[i] = (shiftedAddress[i] >> bitsToShift) | 
+                                          (shiftedAddress[i+1] << (8 - bitsToShift));
+                    } else {
+                        shiftedAddress[i] >>= bitsToShift;
+                    }
                 }
             }
-    
+            
+            // Left shift
+            if (bitsToShift > 0) {
+                for (int i = shiftedAddress.size() - 1; i >= 0; --i) {
+                    if (i > 0) {
+                        shiftedAddress[i] = (shiftedAddress[i] << bitsToShift) | 
+                                          (shiftedAddress[i-1] >> (8 - bitsToShift));
+                    } else {
+                        shiftedAddress[i] <<= bitsToShift;
+                    }
+                }
+            }
+            
+            if (bytesToShift > 0) {
+                std::rotate(shiftedAddress.begin(), shiftedAddress.begin() + bytesToShift, shiftedAddress.end());
+                std::fill(shiftedAddress.end() - bytesToShift, shiftedAddress.end(), 0);
+            }
+            
+            // Handle possible sign extension (Java BigInteger behavior)
+            if (!shiftedAddress.empty() && (shiftedAddress[0] & 0x80)) {
+                shiftedAddress.insert(shiftedAddress.begin(), 0);
+            }
+            
+            // Ensure correct length
+            if (shiftedAddress.size() == length) {
+                return shiftedAddress;
+            }
+            
+            // Pad with leading zeros if needed
+            std::vector<uint8_t> netmask(length, 0);
+            const size_t offset = length - shiftedAddress.size();
+            std::copy(shiftedAddress.begin(), shiftedAddress.end(), netmask.begin() + offset);
             return netmask;
         }
     }
        // Function to get the network prefix (non-zero CIDR)
     inline std::string addressToRouteNo0Route(const std::string address, int cidr) {
-        std::vector<uint8_t> netmask = addressToNetmask(address, cidr);
-        std::vector<uint8_t> rawAddress(netmask.size());
         std::vector<uint8_t> ipBytes = utils::ipStringToBytes(address);
+        std::vector<uint8_t> netmask = addressToNetmask(ipBytes, cidr);
+        std::vector<uint8_t> rawAddress(netmask.size());
+     
         for (size_t i = 0; i < netmask.size(); i++) {
             rawAddress[i] = static_cast<uint8_t>(ipBytes[i] & netmask[i]);
         }

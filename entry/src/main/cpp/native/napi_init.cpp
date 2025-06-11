@@ -76,7 +76,7 @@ static napi_value StartNetwork(napi_env env, napi_callback_info info)
         napi_call_threadsafe_function(networkUpdated, &callbackInfo, napi_tsfn_nonblocking);
     });
     napi_value resname;
-    napi_create_string_latin1(env,"ddd", NAPI_AUTO_LENGTH, &resname);
+    napi_create_string_latin1(env,"networkUpdatedJsCb", NAPI_AUTO_LENGTH, &resname);
     napi_create_threadsafe_function(
             env, args[1],
             /*async_resource=*/nullptr, /*async_resource_name=*/resname,
@@ -84,19 +84,6 @@ static napi_value StartNetwork(napi_env env, napi_callback_info info)
             /*thread_finalize_data=*/nullptr, /*thread_finalize_cb=*/nullptr,
             /*context=*/nullptr, networkUpdatedJsCb, &networkUpdated
     );
-//    NAPI_RETURN_IF_NOT_OK(
-//        [&] {
-//            napi_throw_error(env, "IllegalArgument", "Failed to create callback");
-//            return nullptr;
-//        }(),
-//        napi_create_threadsafe_function(
-//            env, args[1],
-//            /*async_resource=*/nullptr, /*async_resource_name=*/NapiUtils::toNapiValue(env, "GameStreamManager"),
-//            /*max_queue_size=*/0, /*initial_thread_count=*/1,
-//            /*thread_finalize_data=*/nullptr, /*thread_finalize_cb=*/nullptr,
-//            /*context=*/nullptr, NapiUtils::callJsCb, &networkUpdated
-//        )
-//    );
     return nullptr;
 }
 static napi_value UpdateZeroTier(napi_env env, napi_callback_info info)
@@ -131,7 +118,7 @@ static napi_value GetVirtualNetworkConfig(napi_env env, napi_callback_info info)
         std::string json = networkToJson(*config);
         return NapiUtils::toNapiValue<std::string>(env, json);
     }
-    return nullptr;
+    return NapiUtils::toNapiValue<std::string>(env, "{}");
  
 }
 static napi_value GetNetworkConfigs(napi_env env, napi_callback_info info)
@@ -171,12 +158,22 @@ static napi_value GetPeers(napi_env env, napi_callback_info info)
 }
 static napi_value Orbit(napi_env env, napi_callback_info info)
 {
-     SETUP_NAPI_ARGS(env, info, 2);
+    SETUP_NAPI_ARGS(env, info, 2);
+    DEFINE_NAPI_ARG(std::string, moonId, env, args[0]);
+    DEFINE_NAPI_ARG(std::string, mooSeek, env, args[1]);
+    long _moonId = std::stoul(moonId, nullptr, 16);
+    long _mooSeek = std::stoul(mooSeek, nullptr, 16);
+    if (ztService->node){
+        ztService->node->Orbit(_moonId, _mooSeek);
+    }
     return nullptr;
 }
 static napi_value GetNodeStatus(napi_env env, napi_callback_info info)
 {
     SETUP_NAPI_ARGS(env, info, 1);
+    if (ztService->node){
+        ztService->node->Status();
+    }
     return nullptr;
 }
 static napi_value UpdateTunnelConfig(napi_env env, napi_callback_info info)

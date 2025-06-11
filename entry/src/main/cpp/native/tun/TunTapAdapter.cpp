@@ -98,15 +98,13 @@ void TunTapAdapter::start(int fd) {
             bool noDataRead = true;
             int readCount = read(tun_fd, buffer, sizeof(buffer));
             if (readCount < 0) {
-                OH_LOG_ERROR(LOG_APP, "Failed to read from TUN device: ", strerror(errno));
+                //OH_LOG_ERROR(LOG_APP, "Failed to read from TUN device: ", strerror(errno));
                 std::this_thread::sleep_for(std::chrono::milliseconds(1000));
                 continue;
             }
             if (readCount > 0) {
                 OH_LOG_INFO(LOG_APP, "Sending packet to ZeroTier. %{public}d bytes.", readCount);
                 char* readData = buffer;
-                // int ret = write(tun_fd, buffer, readCount);
-                
                 int ipVersion = utils::getIPVersion(readData);
                 if (ipVersion == 4) {
                     handleIPv4Packet(utils::voidPtrToVector(readData, readCount));
@@ -175,21 +173,16 @@ void TunTapAdapter::onVirtualNetworkFrame(int64_t networkId, int64_t srcMac, int
                     arpTable->setAddress(sourceIP, srcMac);
                 }
             }
-            std::string targetIp = "10.244.186.134";
-            if(sourceIP.starts_with("10.244") && destIP.starts_with("10.244")){
-                int i = 1;
-            }
             if (package[9] == 1) {
-                // ohos 无法通过tunfd转发 手动转发
+                // ohos 无法通过tunfd转发系统内核处理 icmp包 手动转发
                 OH_LOG_ERROR(LOG_APP, "Wirte ICMP packet. %{public}s, %{public}s", sourceIP.c_str(), destIP.c_str());
                 write(tun_fd, frameData, frameSize);
                 utils::modifyIPPacket(package, utils::ipStringToBytes(destIP),  utils::ipStringToBytes(sourceIP));
                 handleIPv4Packet(package);
             } else {
-                std::string info = ipPacketToString((const u_char*)frameData, frameSize);
-                OH_LOG_INFO(LOG_APP, "Wirte Ipv4 packet. %{public}s", info.c_str());
+                //std::string info = ipPacketToString((const u_char*)frameData, frameSize);
+                //OH_LOG_INFO(LOG_APP, "Wirte Ipv4 packet. %{public}s", info.c_str());
                 write(tun_fd, frameData, frameSize);
-
             }
             
         } catch (const std::exception& e) {
@@ -210,13 +203,12 @@ void TunTapAdapter::onVirtualNetworkFrame(int64_t networkId, int64_t srcMac, int
                     ndpTable->setAddress(sourceIP, srcMac);
                 }
             }
-             write(tun_fd, frameData, frameSize);
+            write(tun_fd, frameData, frameSize);
         } catch (const std::exception& e) {
            OH_LOG_ERROR(LOG_APP, "Error writing data to vpn socket: %{public}s ", e.what());
         }
     } else {
             OH_LOG_ERROR(LOG_APP, "Unknown Packet Type Received:  ");
-        //std::cerr << TUN_TAP_ADAPTER_TAG << " Unknown Packet Type Received: 0x" << std::hex << (frameData[12] << 8 | frameData[13]) << std::endl;
     }
    
 }
@@ -224,7 +216,7 @@ void TunTapAdapter::onVirtualNetworkFrame(int64_t networkId, int64_t srcMac, int
 void TunTapAdapter::handleIPv4Packet(std::vector<uint8_t> packetData) {
     std::string destIP = utils::getDestinationIP(packetData);
     std::string sourceIP = utils::getSourceIP(packetData);
-      OH_LOG_ERROR(LOG_APP, "handleIPv4Packet %{public}s  %{public}s", destIP.c_str(), sourceIP.c_str());
+    //OH_LOG_ERROR(LOG_APP, "handleIPv4Packet %{public}s  %{public}s", destIP.c_str(), sourceIP.c_str());
 
     ZT_VirtualNetworkConfig* virtualNetworkConfig = service->getVirtualNetworkConfig(networkId);
     if (virtualNetworkConfig == nullptr) {
@@ -272,14 +264,11 @@ void TunTapAdapter::handleIPv4Packet(std::vector<uint8_t> packetData) {
     int64_t destMac = 0;
     int64_t localMac = virtualNetworkConfig->mac;
     std::vector<int64_t> nextDeadline(1);
-    if(sourceIP.starts_with("10.244") && destIP.starts_with("10.244")){
-        int i = 1;
-    }
     if (isMulticast || arpTable->HasMacForAddress(destIP)) {
         destMac = (isMulticast ? multicastAddressToMAC(destIP) : arpTable->getMacForAddress(destIP));
         int result = node->ProcessVirtualNetworkFrame(0, networkId, localMac, destMac, IPV4_PACKET, 0, packetData, nextDeadline.data());
         if (result != 0) {
-            OH_LOG_ERROR(LOG_APP, "Error calling processVirtualNetworkFrame");
+            OH_LOG_ERROR(LOG_APP, "Error calling proces`sVirtualNetworkFrame");
         } else {
             OH_LOG_INFO(LOG_APP, "Packet sent to ZT");
         }
