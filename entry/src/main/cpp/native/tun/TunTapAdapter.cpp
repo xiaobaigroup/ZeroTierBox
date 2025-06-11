@@ -7,6 +7,54 @@
 #include "ztService.h"
 #undef LOG_TAG
 #define LOG_TAG  "TunTapAdapter"
+#include <netinet/ip.h>
+#include <arpa/inet.h>
+
+
+
+std::string ipHeaderToString(const struct iphdr* ipHeader) {
+    std::stringstream ss;
+    
+    ss << "===== IP 数据包头 =====" << "\n";
+    ss << "版本: " << (unsigned int)ipHeader->version << "\n";
+    ss << "头部长度: " << (unsigned int)ipHeader->ihl * 4 << " 字节" << "\n";
+    ss << "服务类型: " << (unsigned int)ipHeader->tos << "\n";
+    ss << "总长度: " << ntohs(ipHeader->tot_len) << " 字节" << "\n";
+    ss << "标识: " << ntohs(ipHeader->id) << "\n";
+    ss << "生存时间(TTL): " << (unsigned int)ipHeader->ttl << "\n";
+    ss << "协议: " << (unsigned int)ipHeader->protocol << "\n";
+    ss << "校验和: " << ntohs(ipHeader->check) << "\n";
+    struct in_addr src, dst;
+    src.s_addr = ipHeader->saddr;
+    dst.s_addr = ipHeader->daddr;
+    ss << "源IP地址: " << inet_ntoa(src) << "\n";
+    ss << "目的IP地址: " << inet_ntoa(dst) << "\n";
+    return ss.str();
+}
+std::string ipPacketToString(const u_char* packet, int length) {
+    std::stringstream ss;
+    const struct iphdr* ipHeader = (struct iphdr*)packet;
+    
+    ss << ipHeaderToString(ipHeader);
+    
+    int headerLength = ipHeader->ihl * 4;
+    int payloadLength = length - headerLength;
+    const u_char* payload = packet + headerLength;
+    
+    ss << "\n负载数据 (" << payloadLength << " 字节):" << "\n";
+    
+    // 以16进制格式添加负载数据
+    for(int i = 0; i < payloadLength; i++) {
+        ss << std::hex << std::setw(2) << std::setfill('0') 
+           << (int)payload[i] << " ";
+        
+        if((i + 1) % 16 == 0) ss << "\n";
+    }
+    ss << std::dec << "\n";
+    
+    return ss.str();
+}
+
 
 TunTapAdapter::TunTapAdapter(ZeroTierOneService* service, int64_t networkId, Node* node):service(service),
     networkId(networkId), 
@@ -117,7 +165,7 @@ void TunTapAdapter::onVirtualNetworkFrame(int64_t networkId, int64_t srcMac, int
             std::string sourceIP = utils::getSourceIP(package);
             std::string destIP = utils::getDestinationIP(package);
            
-            if (!sourceIP.empty()) {
+            if (!sourceIP.empty() && arpTable) {
                 if (isIPv4Multicast(sourceIP)) {
                     auto result = node->MulticastSubscribe(networkId, multicastAddressToMAC(sourceIP), 0);
                     if (result != ZT_RESULT_OK) {
@@ -135,15 +183,13 @@ void TunTapAdapter::onVirtualNetworkFrame(int64_t networkId, int64_t srcMac, int
                 // ohos 无法通过tunfd转发 手动转发
                 OH_LOG_ERROR(LOG_APP, "Wirte ICMP packet. %{public}s, %{public}s", sourceIP.c_str(), destIP.c_str());
                 write(tun_fd, frameData, frameSize);
-//                utils::modifyIPPacket(package, utils::ipStringToBytes(destIP),  utils::ipStringToBytes(sourceIP));
-//                handleIPv4Packet(package);
+                utils::modifyIPPacket(package, utils::ipStringToBytes(destIP),  utils::ipStringToBytes(sourceIP));
+                handleIPv4Packet(package);
             } else {
-                OH_LOG_INFO(LOG_APP, "Wirte Ipv4 packet. %{public}s, %{public}s", sourceIP.c_str(), destIP.c_str());
+                std::string info = ipPacketToString((const u_char*)frameData, frameSize);
+                OH_LOG_INFO(LOG_APP, "Wirte Ipv4 packet. %{public}s", info.c_str());
                 write(tun_fd, frameData, frameSize);
-//                if (destIP == targetIp) {
-//                    utils::modifyIPPacket(package,  utils::ipStringToBytes(destIP), utils::ipStringToBytes(sourceIP));
-//                    handleIPv4Packet(package);
-//                }
+
             }
             
         } catch (const std::exception& e) {
