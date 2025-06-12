@@ -14,7 +14,7 @@
 #define LOG_TAG  "DataStore"
 
 const std::string FILE_PLANET = "planet";
-const std::string FILE_CUSTOM_PLANET = "customPlanet";
+const std::string FILE_CUSTOM_PLANET = "planet.custom";
 
 class DataStore : public DataStoreGetListener, public DataStorePutListener {
 public:

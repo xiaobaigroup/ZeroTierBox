@@ -94,10 +94,9 @@ static napi_value UpdateZeroTier(napi_env env, napi_callback_info info)
     DEFINE_NAPI_ARG(bool, ipv6, env, args[2]);
     DEFINE_NAPI_ARG(bool, custom, env, args[3]);
     ztService->dataStore->fileDir = filePath;
-    ztService->filePath = filePath;
+    ztService->dataStore->customPlanet = custom;
     ztService->disableIPv6 = ipv6;
     ztService->isRouteViaZeroTier = route;
-    ztService->custom = ipv6;
     return nullptr;
 }
 static napi_value LeaveNetwork(napi_env env, napi_callback_info info)

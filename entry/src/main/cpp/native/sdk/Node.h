@@ -53,8 +53,7 @@ struct Version;
             }
     
             if (!(0 <= res && res < sizeof(p))) {
-                //LOGE("snprintf error: %d", res);
-                OH_LOG_INFO(LOG_APP, "OnDataStoreGet: ${public}s",res);
+                OH_LOG_ERROR(LOG_APP, "OnDataStoreGet error: ${public}s",res);
                 return -101;
             }    
         return n->dataStoreGetListener->OnDataStoreGet(std::string(p), buffer, bufferLength);
@@ -95,7 +94,7 @@ static void ZT_StatePutFunction(
             return;
     }
     if (!(0 <= res && res < sizeof(p))) {
-         OH_LOG_INFO(LOG_APP, "OnDataStorePut: ${public}s",res);
+         OH_LOG_ERROR(LOG_APP, "OnDataStorePut: ${public}s",res);
         return;
     }
     if (bufferLength >= 0){

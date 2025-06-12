@@ -24,7 +24,6 @@ public:
     bool disableIPv6;
     bool isRouteViaZeroTier;
     bool custom;
-    std::string filePath;
     std::shared_ptr<UdpConn> udpCom;
     std::shared_ptr<Node> node;
     std::shared_ptr<DataStore> dataStore;
