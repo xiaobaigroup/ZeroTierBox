@@ -228,7 +228,7 @@ export struct Home {
         MenuItem({
           symbolStartIcon: new SymbolGlyphModifier(item.icon),
           content: item.title,
-          symbolEndIcon: this.uiConfig.currentViewContent == item.name ? new SymbolGlyphModifier($r('sys.symbol.checkmark')) : undefined ,
+          symbolEndIcon: this.uiConfig.currentViewContent == item.name && (this.currentBp != 'sm') ? new SymbolGlyphModifier($r('sys.symbol.checkmark')) : undefined ,
         })
           .onClick(() => {
             if (index == 3) {
