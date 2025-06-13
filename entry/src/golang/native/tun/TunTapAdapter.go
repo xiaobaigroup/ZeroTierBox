@@ -6,6 +6,7 @@ import (
 	"log"
 	"net"
 	"os"
+	"sync"
 	"time"
 
 	"github.com/xiaobai/zeroTier/native/sdk"
@@ -29,6 +30,7 @@ type TunTapAdapter struct {
 	interrupted bool
 	// tun device
 	device io.ReadWriteCloser
+	mutex  sync.Mutex
 }
 
 func MakeTunTapAdapter(ztService *ZeroTierOneService, networkId int64, node *sdk.Node) *TunTapAdapter {
@@ -388,6 +390,8 @@ func (t *TunTapAdapter) routeForDestination(destAddress net.IP) *Route {
 	return nil
 }
 func (t *TunTapAdapter) AddRouteAndNetwork(route *Route, networkId int64) {
+	t.mutex.Lock()
+	defer t.mutex.Unlock()
 	t.routeMap[route] = networkId
 }
 

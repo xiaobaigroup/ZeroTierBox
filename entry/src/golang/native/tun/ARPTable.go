@@ -45,7 +45,8 @@ func (t *ARPTable) handleTimeouts() {
 }
 
 func (t *ARPTable) setAddress(ip net.IP, j int64) {
-
+	t.mutex.Lock()
+	defer t.mutex.Unlock()
 	arpEntry := &ARPEntry{
 		Mac:     j,
 		Address: ip,
