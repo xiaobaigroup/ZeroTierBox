@@ -3,7 +3,7 @@
 export class UIConfig {
   // 背景模糊
   BackgroundBlurr: boolean = true
-  currentViewContent: 'moon' | 'net' | 'node' | 'settings' = 'net'
+  currentViewContent: 'moon' | 'net' | 'node' | 'settings' | 'xb' = 'net'
   // 模拟定位启用变量
   backgroundLocateModel: boolean = false
   // 模拟画中画启用变量

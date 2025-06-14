@@ -6,7 +6,8 @@
   "author": "",
   "license": "",
   "dependencies": {
-    "libzerotier.so": "file:./src/main/cpp/libzerotier"
+    "libzerotier.so": "file:./src/main/cpp/libzerotier",
+    "xb_components": "file:./../xb_components"
   }
 }
 

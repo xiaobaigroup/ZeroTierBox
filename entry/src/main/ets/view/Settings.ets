@@ -20,7 +20,6 @@ const context = getContext(this) as common.UIAbilityContext
 export struct Settings {
 
   @State isNavBar: boolean = true
-  @State settingsList: SettingsData[] = []
   @Consume('icon_emphasize') icon_emphasize: ResourceColor
   @StorageLink('ztConfig') ztConfig: ZTConfig = new ZTConfig()
   @StorageLink('uiConfig') uiConfig: UIConfig = new UIConfig()

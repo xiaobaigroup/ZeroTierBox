@@ -19,6 +19,7 @@ import { EventIds } from "../common/EventConstants";
 import { Settings } from "./Settings";
 import { getResourceString } from "../common/utils/ResourceStringUtil";
 import ZeroTierViewModel from "../service/ZeroTierViewModel";
+import { Xb_Studio } from "xb_components";
 
 
 @Component
@@ -174,9 +175,21 @@ export struct Home {
               } else if (this.uiConfig.currentViewContent == 'node') {
                 // 节点列表
                 NodeList()
-              } else {
+              } else if (this.uiConfig.currentViewContent == 'settings') {
                 // 设置
-                Settings({ isNavBar: true})
+                Settings({ isNavBar: true })
+              } else {
+                // 小白工坊
+                Column() {
+                  Xb_Studio({
+                    route: undefined,
+                    TopIcon2: undefined,
+                    PageBackgroundColor: Color.Transparent
+                  })
+                }.width('100%')
+                .height('100%')
+                .borderRadius(20)
+                .backgroundColor($r('app.color.start_window_background'))
               }
             }
           }
@@ -234,26 +247,35 @@ export struct Home {
             if (index == 3) {
               // 设置
               this.uiConfig.currentViewContent = 'settings'
+              console.log(`MoreMenu index: ${index} 当前显示内容：${this.uiConfig.currentViewContent}`)
               if (this.currentBp == 'xs' || this.currentBp == 'sm') {
                 this.showModalPage = true
               }
             } else if (index == 2) {
               // Moon
               this.uiConfig.currentViewContent = 'moon'
+              console.log(`MoreMenu index: ${index} 当前显示内容：${this.uiConfig.currentViewContent}`)
               if (this.currentBp == 'xs' || this.currentBp == 'sm') {
                 this.isShowMoonPage = true
                 this.showModalPage = true
               }
-              console.log(`MoreMenu 当前显示内容：${this.uiConfig.currentViewContent}`)
             } else if (index == 1) {
               // 网络信息
               this.uiConfig.currentViewContent = 'net'
-              console.log(`MoreMenu 当前显示内容：${this.uiConfig.currentViewContent}`)
-            } else {
+              console.log(`MoreMenu index: ${index} 当前显示内容：${this.uiConfig.currentViewContent}`)
+            } else if (index == 0) {
               this.uiConfig.currentViewContent = 'node'
+              console.log(`MoreMenu index: ${index} 当前显示内容：${this.uiConfig.currentViewContent}`)
               // 节点列表
               if (this.currentBp == 'xs' || this.currentBp == 'sm') {
                 this.isShowNodePage = true
+                this.showModalPage = true
+              }
+            } else if (index == 4) {
+              // 小白工坊
+              this.uiConfig.currentViewContent = 'xb'
+              console.log(`MoreMenu index: ${index} 当前显示内容：${this.uiConfig.currentViewContent}`)
+              if (this.currentBp == 'xs' || this.currentBp == 'sm') {
                 this.showModalPage = true
               }
             }
@@ -291,6 +313,9 @@ export struct Home {
       NodeList({
         isNavBar: false
       })
+    } else if (this.uiConfig.currentViewContent = 'xb') {
+      // 小白工坊
+      Xb_Studio({ route: undefined, TopIcon2: undefined })
     } else {
       // 设置
       Settings({
