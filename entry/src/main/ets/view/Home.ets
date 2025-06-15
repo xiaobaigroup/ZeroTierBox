@@ -313,7 +313,7 @@ export struct Home {
       NodeList({
         isNavBar: false
       })
-    } else if (this.uiConfig.currentViewContent = 'xb') {
+    } else if (this.uiConfig.currentViewContent == 'xb') {
       // 小白工坊
       Xb_Studio({ route: undefined, TopIcon2: undefined })
     } else {
