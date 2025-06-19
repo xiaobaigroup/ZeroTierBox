@@ -45,7 +45,7 @@ export struct EditMoon {
         showSaveButton: true,
         enableSave: this.enableSave,
         onSave: () => {
-            this.SaveDialogController.open()
+          this.SaveDialogController.open()
         }
       })
       List({space: 7}) {

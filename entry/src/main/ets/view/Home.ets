@@ -20,6 +20,7 @@ import { Settings } from "./Settings";
 import { getResourceString } from "../common/utils/ResourceStringUtil";
 import ZeroTierViewModel from "../service/ZeroTierViewModel";
 import { Xb_Studio } from "xb_components";
+import TopBuilder from "../components/TopBuilder";
 
 
 @Component
@@ -183,12 +184,13 @@ export struct Home {
                 Column() {
                   Xb_Studio({
                     route: undefined,
-                    TopIcon2: undefined,
+                    showTopTitle: false,
                     PageBackgroundColor: Color.Transparent
                   })
                 }.width('100%')
                 .height('100%')
                 .borderRadius(20)
+                .padding({ top: 12 })
                 .backgroundColor($r('app.color.start_window_background'))
               }
             }
@@ -315,7 +317,19 @@ export struct Home {
       })
     } else if (this.uiConfig.currentViewContent == 'xb') {
       // 小白工坊
-      Xb_Studio({ route: undefined, TopIcon2: undefined })
+      Column() {
+        TopBuilder({
+          title: $r('app.string.settings'),
+          showBackButton: false,
+          isNavBar: false,
+        })
+          .margin({ left: 16})
+        Xb_Studio({
+          route: undefined,
+          showTopTitle: false,
+          PageBackgroundColor: $r('app.color.background')
+        })
+      }
     } else {
       // 设置
       Settings({
