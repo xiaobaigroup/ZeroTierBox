@@ -45,6 +45,7 @@ export struct UserAgreement {
     Xb_PriUserComWeb({
       appName: 'ZeroTierBox',
       needAccount: false,
+      needOpenSource: true,
       isWelcomeStack: this.isShowWelcome,
       nextPage: 'PrivacyPage',
       priuserPageInfos: undefined,
@@ -123,6 +124,7 @@ export struct Privacy {
       isEnd: this.isEnd,
       appName: 'ZeroTierBox',
       needAccount: false,
+      needOpenSource: true,
       isWelcomeStack: this.isShowWelcome,
       currentLanguage: this.uiConfig.currentLanguage,
       priuserPageInfos: undefined,
