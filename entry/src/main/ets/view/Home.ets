@@ -5,7 +5,6 @@ import { ProxyCard } from "./ProxyCard";
 import { theListItem } from "../components/ListItem";
 import { isEnd } from "../common/utils/GetEndInfo";
 import { NetworkDetail } from "./NetworkDetail";
-import { ConvertInfo } from "../common/utils/ConvertNetworkDetails";
 import { EditNetwork } from "./EditNetwork";
 import { HomePageMoreMenuData } from "../common/model/HomeMoreMenu";
 import { HomePageMoreMenu } from "../common/entities/HomePageMoreMenu";
@@ -16,7 +15,7 @@ import { UIConfig } from "../entryability/AppState";
 import { NodeList } from "./NodeList";
 import { emitter } from "@kit.BasicServicesKit";
 import { EventIds } from "../common/EventConstants";
-import { Settings, SettingsUserAg } from "./Settings";
+import { Settings } from "./Settings";
 import ZeroTierViewModel from "../service/ZeroTierViewModel";
 import { Xb_GetResourceString, Xb_Studio } from "xb_components";
 import TopBuilder from "../components/TopBuilder";
@@ -40,6 +39,7 @@ export struct Home {
   @State isShowMoonPage: boolean = false
   @StorageProp('2in1') is2in1: boolean = false
   @Consume isEnableIndexForegroundBlur: boolean
+  @Consume('PriUserPageStack') PageInfos: NavPathStack
   @Consume('netPageStack') netPageStack: NavPathStack
   @Consume('moonPageStack') moonPageStack: NavPathStack
   @StorageLink('uiConfig') uiConfig: UIConfig = new UIConfig()
@@ -217,7 +217,8 @@ export struct Home {
       keyboardAvoidMode: SheetKeyboardAvoidMode.RESIZE_ONLY,
       scrollSizeMode: ScrollSizeMode.CONTINUOUS,
       preferType: SheetType.CENTER,
-      onWillDismiss: (dismiss) => {
+      onWillDismiss: () => {
+        this.isEnableIndexForegroundBlur = false
         this.showModalPage = false
         this.isNewNet = false
         this.isNewMoon = false
@@ -227,15 +228,17 @@ export struct Home {
         this.isShowXb = false
         this.netPageStack.clear()
         this.moonPageStack.clear()
-        this.isEnableIndexForegroundBlur = false
-        dismiss.dismiss()
       },
       onWillAppear: () => {
         // 重置页面栈
         this.netPageStack.clear()
         this.moonPageStack.clear()
       },
-      onDisappear: () => {},
+      onDisappear: () => {
+        // 重置用户协议页面栈
+        this.PageInfos.clear()
+      },
+      onWillSpringBackWhenDismiss: () => {} // 此处置空来防止模态页注册onWillDismiss后关闭时的反弹抽搐
     })
   }
 

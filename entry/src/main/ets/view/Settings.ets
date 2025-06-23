@@ -85,6 +85,7 @@ export struct Settings {
                       this.settingsPageStack.pushPathByName('SettingsUserAg', this.isNavBar, !this.isNavBar)
                     } else {
                       this.uiConfig.currentViewContent = 'user'
+                      this.isEnableIndexForegroundBlur = true
                       this.showModalPage = true
                     }
                   }
