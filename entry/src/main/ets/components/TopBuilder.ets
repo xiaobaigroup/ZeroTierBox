@@ -8,6 +8,7 @@ struct TopBuilder {
   @State isNavBar: boolean = false
   @State title: ResourceStr = ''
   @State subtitle: ResourceStr = ''
+  @Prop isMiddle: boolean = false
   @Prop enableSave: boolean = false
   @Prop showAddButton: boolean = false
   @Prop showSaveButton: boolean = false
@@ -23,7 +24,9 @@ struct TopBuilder {
       direction: FlexDirection.Row,
       space: { main: LengthMetrics.vp(5) },
       alignItems: this.isNavBar ? ItemAlign.Start : ItemAlign.End,
-    }) {
+      justifyContent: this.isMiddle ? FlexAlign.SpaceBetween : FlexAlign.Start
+    })
+    {
       if (this.showBackButton) {
         // 返回图标
         Button({ type: ButtonType.Circle, stateEffect: true }) {
@@ -34,6 +37,7 @@ struct TopBuilder {
         .width(40)
         .height(40)
         .backgroundColor($r('app.color.back'))
+        .margin({ bottom: this.isNavBar ? 0 : 4.5})
         .onClick(() => {
           this.onBack()
         })
@@ -55,6 +59,7 @@ struct TopBuilder {
       .justifyContent(FlexAlign.End)
       .alignItems(HorizontalAlign.Start)
       .height(this.isNavBar ? 35 : 56)
+      .margin(this.subtitle ? 0 : { bottom: 7 })
       Blank()
       if (this.showSaveButton) {
         // 保存图标

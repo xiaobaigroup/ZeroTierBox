@@ -6,7 +6,6 @@ import { MoonOrbit } from "../repos/MoonOrbitRepo"
 import { emitter } from "@kit.BasicServicesKit"
 import { EventIds } from "../common/EventConstants"
 import ZeroTierViewModel from "../service/ZeroTierViewModel"
-import { getResourceString } from "../common/utils/ResourceStringUtil"
 
 @Component
 export struct MoonNode {

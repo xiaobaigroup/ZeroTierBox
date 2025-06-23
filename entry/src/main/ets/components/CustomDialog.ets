@@ -1,4 +1,5 @@
-import { getResourceString } from "../common/utils/ResourceStringUtil"
+import { Xb_GetResourceString } from "xb_components"
+
 
 /**
  * 保存、取消、删除竖排按钮
@@ -127,7 +128,7 @@ export struct ColumnFunctionDialog {
           }
         })
       if (this.isUrl) {
-        TextInput({placeholder: `${getResourceString($r('app.string.input'), this)}URL`, text: $$this.inputText})
+        TextInput({placeholder: `${Xb_GetResourceString($r('app.string.input'), this)}URL`, text: $$this.inputText})
           .margin({bottom: 5})
         Row() {
           Button($r('app.string.cancel'))

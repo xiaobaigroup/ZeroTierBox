@@ -36,6 +36,9 @@ export default class EntryAbility extends UIAbility {
 
     windowStage.loadContent('pages/Index', async (err) => {
 
+      // 初始化应用
+      await AppState.init()
+
       vpnExtension.startVpnExtensionAbility({
         deviceId: "",
         bundleName: "org.xbstudio.zerotierbox",
@@ -52,9 +55,6 @@ export default class EntryAbility extends UIAbility {
       // windowClass.setWindowTitleButtonVisible(false,false,false)
       // When the title bar is invisible, set the height of the title bar and control the height of the three buttons (full screen/restore, maximize, and close) in the upper right corner.
       // window.setWindowDecorHeight(64);
-
-      // 初始化应用
-      await AppState.init()
       hilog.info(DOMAIN, 'testTag', 'Succeeded in loading the content.');
     });
 

@@ -16,11 +16,11 @@ import { UIConfig } from "../entryability/AppState";
 import { NodeList } from "./NodeList";
 import { emitter } from "@kit.BasicServicesKit";
 import { EventIds } from "../common/EventConstants";
-import { Settings } from "./Settings";
-import { getResourceString } from "../common/utils/ResourceStringUtil";
+import { Settings, SettingsUserAg } from "./Settings";
 import ZeroTierViewModel from "../service/ZeroTierViewModel";
-import { Xb_Studio } from "xb_components";
+import { Xb_GetResourceString, Xb_Studio } from "xb_components";
 import TopBuilder from "../components/TopBuilder";
+import { UserAgreementPage } from "./UserPrivacy";
 
 
 @Component
@@ -33,7 +33,8 @@ export struct Home {
   @Consume isNewMoon: boolean
   @Consume NetworkData: Network[]
   @Consume currentViewNetwork: Network
-  @State showModalPage: boolean = false
+  @Consume showModalPage: boolean
+  @State isShowXb: boolean = false
   @State isShowNetPage: boolean = false
   @State isShowNodePage: boolean = false
   @State isShowMoonPage: boolean = false
@@ -121,7 +122,7 @@ export struct Home {
                       Column() {
                         theListItem({
                           title: item.networkName,
-                          subtitle: `${getResourceString($r('app.string.network'), this)}ID：${item.networkId}`,
+                          subtitle: `${Xb_GetResourceString($r('app.string.network'), this)}ID：${item.networkId}`,
                           theId: item.networkId,
                           theRadioGroup: 'Network',
                           isRowClick: true,
@@ -176,10 +177,7 @@ export struct Home {
               } else if (this.uiConfig.currentViewContent == 'node') {
                 // 节点列表
                 NodeList()
-              } else if (this.uiConfig.currentViewContent == 'settings') {
-                // 设置
-                Settings({ isNavBar: true })
-              } else {
+              } else if (this.uiConfig.currentViewContent == 'xb') {
                 // 小白工坊
                 Column() {
                   Xb_Studio({
@@ -192,6 +190,9 @@ export struct Home {
                 .borderRadius(20)
                 .padding({ top: 12 })
                 .backgroundColor($r('app.color.start_window_background'))
+              } else {
+                // 设置
+                Settings({ isNavBar: true })
               }
             }
           }
@@ -223,6 +224,7 @@ export struct Home {
         this.isShowNetPage = false
         this.isShowNodePage = false
         this.isShowMoonPage = false
+        this.isShowXb = false
         this.netPageStack.clear()
         this.moonPageStack.clear()
         this.isEnableIndexForegroundBlur = false
@@ -232,7 +234,8 @@ export struct Home {
         // 重置页面栈
         this.netPageStack.clear()
         this.moonPageStack.clear()
-      }
+      },
+      onDisappear: () => {},
     })
   }
 
@@ -278,6 +281,7 @@ export struct Home {
               this.uiConfig.currentViewContent = 'xb'
               console.log(`MoreMenu index: ${index} 当前显示内容：${this.uiConfig.currentViewContent}`)
               if (this.currentBp == 'xs' || this.currentBp == 'sm') {
+                this.isShowXb = true
                 this.showModalPage = true
               }
             }
@@ -315,11 +319,11 @@ export struct Home {
       NodeList({
         isNavBar: false
       })
-    } else if (this.uiConfig.currentViewContent == 'xb') {
+    } else if (this.isShowXb) {
       // 小白工坊
       Column() {
         TopBuilder({
-          title: $r('app.string.settings'),
+          title: '',
           showBackButton: false,
           isNavBar: false,
         })
@@ -330,6 +334,8 @@ export struct Home {
           PageBackgroundColor: $r('app.color.background')
         })
       }
+    } else if (this.uiConfig.currentViewContent == 'user') {
+      UserAgreementPage()
     } else {
       // 设置
       Settings({

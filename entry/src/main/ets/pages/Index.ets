@@ -8,14 +8,17 @@ import { Network } from '../model/NetworkConfig'
 import { PipManager } from '../common/utils/PipManager'
 import { deviceInfo } from '@kit.BasicServicesKit'
 import { hilog } from '@kit.PerformanceAnalysisKit'
+import { UserAgreementPage } from '../view/UserPrivacy'
 
 @Entry
 @Component
 struct Index {
-  // 测试数据，后续置空
+
   @Provide NetworkData: Network[]  = []
   @Provide isNewNet: boolean = false
   @Provide isNewMoon: boolean = false
+  @Provide showModalPage: boolean = false
+  @Provide isShowWelcome: boolean = false
   @Provide currentBp: string = 'unknown'
   @Provide currentViewNetwork: Network = nullNetwork()
   // 是否开启前景模糊
@@ -30,6 +33,11 @@ struct Index {
   @Provide('netPageStack') netPageStack: NavPathStack = new NavPathStack()
   // Moon节点路由
   @Provide('moonPageStack') moonPageStack: NavPathStack = new NavPathStack()
+  // 设置路由
+  @Provide('settingsPageStack') settingsPageStack: NavPathStack = new NavPathStack()
+  // 用户协议与隐私政策
+  @Provide('PriUserPageStack') PageInfos: NavPathStack = new NavPathStack()
+
   // 主题色
   @Provide('icon_emphasize') icon_emphasize: ResourceColor = $r('sys.color.icon_emphasize')
 
@@ -44,9 +52,44 @@ struct Index {
       this.isEnableIndexForegroundBlur && this.uiConfig.BackgroundBlurr ? BlurStyle.Thin : BlurStyle.NONE,
       { colorMode: ThemeColorMode.SYSTEM, adaptiveColor: AdaptiveColor.DEFAULT, scale: 0.3 })
     .padding({ top: this.topRectHeight, bottom: this.bottomRectHeight - 10 })
+    .bindSheet($$this.isShowWelcome, this.WelcomeSheet(), {
+      detents: [SheetSize.LARGE],
+      showClose: false,
+      dragBar: false,
+      backgroundColor: $r('app.color.background'),
+      keyboardAvoidMode: SheetKeyboardAvoidMode.RESIZE_ONLY,
+      scrollSizeMode: ScrollSizeMode.CONTINUOUS,
+      preferType: SheetType.CENTER,
+      onWillDismiss: ((DismissSheetAction: DismissSheetAction) => {
+        hilog.info(0xFF00, "WelcomeTestTag", "#onWillDismiss 欢迎页启用状态： %{private}s", this.isShowWelcome)
+        if (!this.isShowWelcome || DismissSheetAction.reason === DismissReason.CLOSE_BUTTON) {
+          hilog.info(0xFF00, "WelcomeTestTag", "#onWillDismiss 里 欢迎页启用状态： %{private}s", this.isShowWelcome)
+          DismissSheetAction.dismiss()
+        }
+      }),
+      onWillDisappear: () => {
+        hilog.info(0xFF00, "WelcomeTestTag", "#onWillDisappear 欢迎页启用状态： %{private}s", this.isShowWelcome)
+        // 关闭背景模糊
+        this.isEnableIndexForegroundBlur = false
+      },
+      onDisappear: () => {
+        this.PageInfos.clear()
+      }
+    })
+  }
+
+  @Builder
+  WelcomeSheet() {
+    UserAgreementPage()
   }
 
   async aboutToAppear() {
+    // console.log(`WelcomeTestTag 前 是否首次启动：${JSON.stringify(this.uiConfig)}`)
+    if (this.uiConfig.isFirstStart) {
+      this.isShowWelcome = true
+      this.isEnableIndexForegroundBlur = true
+      // hilog.info(0xFF00, "WelcomeTestTag", "后 欢迎页启用状态： %{private}s", this.isShowWelcome)
+    }
     emitter.on({eventId: EventIds.FetchNetworks}, async ()=>{
       this.NetworkData = await ZeroTierViewModel.fetchNetworkList()
       this.currentViewNetwork = await ZeroTierViewModel.fetchActivated()

@@ -763,6 +763,18 @@
     {
       "name": "xb_studio",
       "value": "小白工坊"
+    },
+    {
+      "name": "user_agreement",
+      "value": "用户协议"
+    },
+    {
+      "name": "privacy",
+      "value": "隐私声明"
+    },
+    {
+      "name": "user_privacy",
+      "value": "用户协议与隐私声明"
     }
   ]
 }

@@ -9,6 +9,21 @@
       "name": "EditMoonPage",
       "pageSourceFile": "src/main/ets/view/EditMoon.ets",
       "buildFunction": "EditMoonPageBuilder"
+    },
+    {
+      "name": "PrivacyPage",
+      "pageSourceFile": "src/main/ets/view/UserPrivacy.ets",
+      "buildFunction": "PrivacyPageBuilder"
+    },
+    {
+      "name": "SettingsUserAg",
+      "pageSourceFile": "src/main/ets/view/Settings.ets",
+      "buildFunction": "SettingsUserAgBuilder"
+    },
+    {
+      "name": "SettingsPrivacyPage",
+      "pageSourceFile": "src/main/ets/view/Settings.ets",
+      "buildFunction": "SettingsPrivacyPageBuilder"
     }
   ]
 }

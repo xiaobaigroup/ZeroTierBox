@@ -1,4 +1,4 @@
-import { Moon, nullMoon } from "../common/entities/Moon"
+import { nullMoon } from "../common/entities/Moon"
 import { netNavInfo } from "../common/entities/NavInfo"
 import { ColumnCustomDialog } from "../components/CustomDialog"
 import { theListItem } from "../components/ListItem"
@@ -9,7 +9,7 @@ import ZeroTierViewModel from "../service/ZeroTierViewModel"
 import { MoonOrbit } from "../repos/MoonOrbitRepo"
 import { EventIds } from "../common/EventConstants"
 import { FileUtils } from "../common/utils/FileUtils"
-import { getResourceString } from "../common/utils/ResourceStringUtil"
+import { Xb_GetResourceString } from "xb_components"
 
 
 // 系统路由
@@ -102,9 +102,9 @@ export struct EditMoon {
           ListItem() {
             Column({space: 7}) {
               Text($r('app.string.moon_world_id'))
-              TextInput({text: $$this.moonInfo.moonWorldId, placeholder: `${getResourceString($r('app.string.input'), this)}${getResourceString($r('app.string.moon_world_id'), this)}...`})
+              TextInput({text: $$this.moonInfo.moonWorldId, placeholder: `${Xb_GetResourceString($r('app.string.input'), this)}${Xb_GetResourceString($r('app.string.moon_world_id'), this)}...`})
               Text($r('app.string.moon_seed'))
-              TextInput({text: $$this.moonInfo.moonSeed, placeholder: `${getResourceString($r('app.string.input'), this)}${getResourceString($r('app.string.moon_seed'), this)}...`})
+              TextInput({text: $$this.moonInfo.moonSeed, placeholder: `${Xb_GetResourceString($r('app.string.input'), this)}${Xb_GetResourceString($r('app.string.moon_seed'), this)}...`})
             }
             .alignItems(HorizontalAlign.Start)
           }

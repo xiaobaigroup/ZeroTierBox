@@ -7,8 +7,8 @@ import { PromptAction } from "@kit.ArkUI"
 import { BusinessError, emitter } from "@kit.BasicServicesKit"
 import ZeroTierViewModel from "../service/ZeroTierViewModel"
 import { EventIds } from "../common/EventConstants"
-import { getResourceString } from "../common/utils/ResourceStringUtil"
 import { DnsServer } from "../model/DnsServer"
+import { Xb_GetResourceString } from "xb_components"
 
 
 // 系统路由
@@ -56,7 +56,7 @@ export struct EditNetwork {
       List({space: 7}) {
         ListItem() { Text($r('app.string.network_id')) }
         ListItem() {
-          TextInput({text: $$this.networkInfo.networkId , placeholder: `${getResourceString($r('app.string.input'), this)}${getResourceString($r('app.string.network_id'), this)}`})
+          TextInput({text: $$this.networkInfo.networkId , placeholder: `${Xb_GetResourceString($r('app.string.input'), this)}${Xb_GetResourceString($r('app.string.network_id'), this)}`})
         }
         ListItem() {
           Column() {
@@ -118,13 +118,13 @@ export struct EditNetwork {
             Column({space: 7}) {
               Text('IPv4 DNS')
               ForEach(this.dnsV4,(dns: DnsServer)=>{
-                TextInput({text: dns.nameserver, placeholder: `${getResourceString($r('app.string.input_network_ipv4'), this)}...`}).onChange((v)=>{
+                TextInput({text: dns.nameserver, placeholder: `${Xb_GetResourceString($r('app.string.input_network_ipv4'), this)}...`}).onChange((v)=>{
                     dns.nameserver = v
                 })
               })
               Text('IPv6 DNS')
               ForEach(this.dnsV6,(dns: DnsServer)=>{
-                TextInput({text: dns.nameserver, placeholder: `${getResourceString($r('app.string.input_network_ipv6'), this)}...`}).onChange((v)=>{
+                TextInput({text: dns.nameserver, placeholder: `${Xb_GetResourceString($r('app.string.input_network_ipv6'), this)}...`}).onChange((v)=>{
                   dns.nameserver = v
                 })
               })

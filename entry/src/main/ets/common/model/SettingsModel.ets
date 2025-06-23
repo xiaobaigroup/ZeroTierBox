@@ -15,6 +15,7 @@ export const SettingsList = (ztConfig: ZTConfig, uiConfig: UIConfig): SettingsDa
     new SettingsData(2, $r('app.string.language'), $r('app.string.zh_CN'), uiConfig.currentLanguage).bindOption(LanguageMenu),
     new SettingsData(1, $r('app.string.simulate_locate'), $r('app.string.simulate_locate_subtitle'), uiConfig.backgroundLocateModel),
     new SettingsData(1, $r('app.string.simulate_pip'), $r('app.string.simulate_pip_subtitle'), uiConfig.backgroundPiPModel),
+    new SettingsData(4, $r('app.string.user_privacy'), ''),
   ]
   return result
 }

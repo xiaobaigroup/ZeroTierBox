@@ -763,6 +763,18 @@
     {
       "name": "xb_studio",
       "value": "XiaoBai Studio"
+    },
+    {
+      "name": "user_agreement",
+      "value": "User Agreement"
+    },
+    {
+      "name": "privacy",
+      "value": "Privacy Statement"
+    },
+    {
+      "name": "user_privacy",
+      "value": "User Agreement and Privacy Statement"
     }
   ]
 }

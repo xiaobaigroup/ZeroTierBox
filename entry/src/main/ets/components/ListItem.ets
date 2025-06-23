@@ -1,4 +1,4 @@
-import { getResourceString } from "../common/utils/ResourceStringUtil"
+import { Xb_GetResourceString } from "xb_components"
 import { Network } from "../model/NetworkConfig"
 
 @Component
@@ -49,7 +49,7 @@ export struct theListItem {
         Text(this.title)
           .fontColor(this.titleColor)
           .fontWeight(FontWeight.Medium)
-          .geometryTransition(getResourceString(this.title, this))
+          .geometryTransition(Xb_GetResourceString(this.title, this))
           .hitTestBehavior(HitTestMode.None)
           .fontSize(16)
         if (this.subtitle) {

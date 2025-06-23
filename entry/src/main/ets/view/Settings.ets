@@ -13,77 +13,99 @@ import { notificationManager } from "@kit.NotificationKit"
 import { BusinessError } from "@kit.BasicServicesKit"
 import { hilog } from "@kit.PerformanceAnalysisKit"
 import { common } from "@kit.AbilityKit"
+import { Privacy, UserAgreement } from "./UserPrivacy"
 
 const context = getContext(this) as common.UIAbilityContext
 
 @Component
 export struct Settings {
 
+  @Consume currentBp: string
+  @Consume showModalPage: boolean
   @State isNavBar: boolean = true
   @Consume('icon_emphasize') icon_emphasize: ResourceColor
   @StorageLink('ztConfig') ztConfig: ZTConfig = new ZTConfig()
   @StorageLink('uiConfig') uiConfig: UIConfig = new UIConfig()
+  @Consume('settingsPageStack') settingsPageStack: NavPathStack
   @Consume('isEnableIndexForegroundBlur') isEnableIndexForegroundBlur: boolean
   async aboutToAppear() {
-
   }
 
   build() {
-    Flex({
-      direction: FlexDirection.Column
-    })
-    {
-      TopBuilder({
-        title: $r('app.string.settings'),
-        showBackButton: false,
-        isNavBar: this.isNavBar,
-      })
-      List({space: 7}) {
-        ForEach(SettingsList(this.ztConfig, this.uiConfig), (item: SettingsData, index: number) => {
-          ListItem() {
-            if (item.styles == 0) {
-              Text(item.title)
-            } else if (item.styles == 1) {
-              theListItem({
-                title: item.title,
-                subtitle: item.subtitle,
-                isToggle: true,
-                isOn: item.value as boolean,
-                onToggleChange: (isOn) => {
-                  this.toggleCheck(index, isOn)
-                }
-              }).width('100%')
-                .borderRadius(20)
-                .backgroundColor($r('app.color.container_background'))
-            } else if (item.styles == 2) {
-              theListItem({
-                title: item.title,
-                tips: item.value as string == 'zh-CN' ? $r('app.string.zh_CN') : $r('app.string.en_US'),
-                isMenu: true,
-                menu: () => { this.switchLanguageMenu(item, index) }
-              }).width('100%')
-                .borderRadius(20)
-                .backgroundColor($r('app.color.container_background'))
-            } else {
-              theListItem({
-                title: item.title,
-                isRowClick: true,
-                onClickCheck: () => {
-                  this.PlanetDialogController.open()
-                }
-              }).width('100%')
-                .borderRadius(20)
-                .backgroundColor($r('app.color.container_background'))
-            }
-          }
-
+    Navigation(this.settingsPageStack) {
+      Column() {
+        TopBuilder({
+          title: $r('app.string.settings'),
+          showBackButton: false,
+          isNavBar: this.isNavBar,
         })
-      }
-      .layoutWeight(1)
-      .contentEndOffset(56)
-      .align(Alignment.Top)
-      .scrollBar(BarState.Off)
-    }.padding(this.isNavBar ? 0 : 12)
+        List({space: 7}) {
+          ForEach(SettingsList(this.ztConfig, this.uiConfig), (item: SettingsData, index: number) => {
+            ListItem() {
+              if (item.styles == 0) {
+                Text(item.title)
+              } else if (item.styles == 1) {
+                theListItem({
+                  title: item.title,
+                  subtitle: item.subtitle,
+                  isToggle: true,
+                  isOn: item.value as boolean,
+                  onToggleChange: (isOn) => {
+                    this.toggleCheck(index, isOn)
+                  }
+                }).width('100%')
+                  .borderRadius(20)
+                  .backgroundColor($r('app.color.container_background'))
+              } else if (item.styles == 2) {
+                theListItem({
+                  title: item.title,
+                  tips: item.value as string == 'zh-CN' ? $r('app.string.zh_CN') : $r('app.string.en_US'),
+                  isMenu: true,
+                  menu: () => { this.switchLanguageMenu(item, index) }
+                }).width('100%')
+                  .borderRadius(20)
+                  .backgroundColor($r('app.color.container_background'))
+              } else if (item.styles == 3) {
+                theListItem({
+                  title: item.title,
+                  isRowClick: true,
+                  onClickCheck: () => {
+                    this.PlanetDialogController.open()
+                  }
+                }).width('100%')
+                  .borderRadius(20)
+                  .backgroundColor($r('app.color.container_background'))
+              } else {
+                theListItem({
+                  title: item.title,
+                  isRowClick: true,
+                  isSkip: true,
+                  onClickCheck: () => {
+                    if (this.currentBp == 'xs' || this.currentBp == 'sm') {
+                      this.settingsPageStack.pushPathByName('SettingsUserAg', this.isNavBar, !this.isNavBar)
+                    } else {
+                      this.uiConfig.currentViewContent = 'user'
+                      this.showModalPage = true
+                    }
+                  }
+                }).width('100%')
+                  .borderRadius(20)
+                  .backgroundColor($r('app.color.container_background'))
+              }
+            }
+
+          })
+        }
+        .layoutWeight(1)
+        .contentEndOffset(56)
+        .align(Alignment.Top)
+        .scrollBar(BarState.Off)
+      }.padding(this.isNavBar ? 0 : { left: 16, right: 16 })
+    }
+    .width('100%')
+    .height('100%')
+    .hideToolBar(true)
+    .hideTitleBar(true)
   }
 
   async toggleCheck(index: number, isOn: boolean) {
@@ -232,5 +254,120 @@ export struct Settings {
     }
   }
 
+}
 
+@Builder
+export function SettingsUserAgBuilder(name: string) {
+  SettingsUserAg()
+}
+
+@Component
+export struct SettingsUserAg {
+
+  @State isNavBar: boolean = false
+  @Consume('settingsPageStack') settingsPageStack: NavPathStack
+
+  build() {
+    NavDestination() {
+      Stack() {
+        Row() {
+          TopBuilder({
+            title: $r('app.string.user_agreement'),
+            showBackButton: true,
+            isNavBar: this.isNavBar,
+            onBack: () => {
+              this.settingsPageStack.pop()
+            }
+          })
+        }.topRow()
+
+        Flex() {
+          UserAgreement({
+            onLeftClick: () => {
+              this.settingsPageStack.pop()
+            },
+            onRightClick: () => {
+              this.settingsPageStack.pushPathByName('SettingsPrivacyPage', this.isNavBar, !this.isNavBar)
+            }
+          })
+        }
+        .borderRadius(20)
+      }
+      .width('100%')
+      .height('100%')
+      .alignContent(Alignment.TopStart)
+    }
+    .width('100%')
+    .height('100%')
+    .hideTitleBar(true)
+    .onReady((ctx) => {
+      const param = ctx.pathInfo.param as boolean
+      this.isNavBar = param
+      console.log(`SettingsUserAg-#onReady isNavBar：${this.isNavBar}`)
+    })
+  }
+
+}
+
+@Builder
+export function SettingsPrivacyPageBuilder(name: string) {
+  SettingsPrivacyPage()
+}
+
+@Component
+struct SettingsPrivacyPage {
+
+  @State isNavBar: boolean = false
+  @Consume('settingsPageStack') settingsPageStack: NavPathStack
+
+  build() {
+    NavDestination() {
+      Stack() {
+        Row() {
+          TopBuilder({
+            title: $r('app.string.privacy'),
+            showBackButton: true,
+            isNavBar: this.isNavBar,
+            onBack: () => {
+              this.settingsPageStack.pop()
+            }
+          })
+        }.topRow()
+
+        Flex() {
+          Privacy({
+            onLeftClick: () => {
+              this.settingsPageStack.pop()
+            },
+            onRightClick: () => {
+              this.settingsPageStack.clear()
+            }
+          })
+        }
+        .borderRadius(20)
+      }
+      .width('100%')
+      .height('100%')
+      .alignContent(Alignment.TopStart)
+    }
+    .width('100%')
+    .height('100%')
+    .hideTitleBar(true)
+    .onReady((ctx) => {
+      const param = ctx.pathInfo.param as boolean
+      this.isNavBar = param
+      console.log(`SettingsPrivacyPage-#onReady isNavBar：${this.isNavBar}`)
+    })
+  }
+}
+
+@Extend(Row)
+function topRow() {
+  .zIndex(2)
+  .height(56)
+  .width('100%')
+  .padding({ left: 16, top: 16})
+  .backgroundColor($r('app.color.start_window_background'))
+  .alignItems(VerticalAlign.Center)
+  .justifyContent(FlexAlign.Center)
 }

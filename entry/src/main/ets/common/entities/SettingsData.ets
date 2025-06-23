@@ -1,7 +1,7 @@
 
 @Observed
 export class SettingsData {
-  styles: number;  // 样式 0为标题 1为开关 2为菜单行 3为普通行
+  styles: number;  // 样式 0为标题 1为开关 2为菜单行 3为普通行 4为跳转行
   title: ResourceStr;
   subtitle: ResourceStr;
   options?: OptionItem[];
