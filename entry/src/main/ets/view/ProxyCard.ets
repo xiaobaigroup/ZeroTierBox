@@ -88,7 +88,12 @@ export struct ProxyCard {
             .backgroundColor($r('app.color.home_card_background'))
             .id("buttton-proxy")
             .onClick(async ()=>{
+              if (!this.startNetwork)
+                return;
               this.vpnStarting = true
+              setTimeout(()=>{
+                this.vpnStarting = false
+              }, 10000)
               if (this.vpnStarted) {
                 await ZeroTierViewModel.stopNetwork(this.startNetwork)
                 this.vpnStarting = false
