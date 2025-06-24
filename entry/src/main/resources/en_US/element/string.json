@@ -775,6 +775,10 @@
     {
       "name": "user_privacy",
       "value": "User Agreement and Privacy Statement"
+    },
+    {
+      "name": "network_page_tips",
+      "value": "Already on the network information page"
     }
   ]
 }

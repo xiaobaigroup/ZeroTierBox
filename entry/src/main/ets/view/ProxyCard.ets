@@ -71,7 +71,7 @@ export struct ProxyCard {
       Blank()
       Row() {
         // 延迟
-        Text(`Ping ${this.latency ? this.latency + 'ms' : '--' }`)
+        Text() // `Ping ${this.latency ? this.latency + 'ms' : '--' }`
           .fontColor(getColorForLatency(this.latency ?? 0))
           .id("latency")
         Blank()

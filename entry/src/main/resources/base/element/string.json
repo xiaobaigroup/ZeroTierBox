@@ -775,6 +775,10 @@
     {
       "name": "user_privacy",
       "value": "用户协议与隐私声明"
+    },
+    {
+      "name": "network_page_tips",
+      "value": "已处于网络信息页"
     }
   ]
 }

@@ -8,7 +8,7 @@ import { NetworkDetail } from "./NetworkDetail";
 import { EditNetwork } from "./EditNetwork";
 import { HomePageMoreMenuData } from "../common/model/HomeMoreMenu";
 import { HomePageMoreMenu } from "../common/entities/HomePageMoreMenu";
-import { SymbolGlyphModifier } from "@kit.ArkUI";
+import { promptAction, SymbolGlyphModifier } from "@kit.ArkUI";
 import { MoonNode } from "./MoonNode";
 import { EditMoon } from "./EditMoon";
 import { UIConfig } from "../entryability/AppState";
@@ -20,6 +20,7 @@ import ZeroTierViewModel from "../service/ZeroTierViewModel";
 import { Xb_GetResourceString, Xb_Studio } from "xb_components";
 import TopBuilder from "../components/TopBuilder";
 import { UserAgreementPage } from "./UserPrivacy";
+import { animationStyle } from "xb_components/src/main/ets/components/Animation";
 
 
 @Component
@@ -112,6 +113,7 @@ export struct Home {
               ProxyCard({
                 latency: this.latency
               })
+                .clickEffect(animationStyle.isClick())
               // 网络列表
               if (this.NetworkData.length === 0) {
                 Nothing({ name: $r('app.string.network') })
@@ -249,7 +251,7 @@ export struct Home {
         MenuItem({
           symbolStartIcon: new SymbolGlyphModifier(item.icon),
           content: item.title,
-          symbolEndIcon: this.uiConfig.currentViewContent == item.name && (this.currentBp != 'sm') ? new SymbolGlyphModifier($r('sys.symbol.checkmark')) : undefined ,
+          symbolEndIcon: this.uiConfig.currentViewContent == item.name ? new SymbolGlyphModifier($r('sys.symbol.checkmark')) : undefined ,
         })
           .onClick(() => {
             if (index == 3) {
@@ -268,6 +270,9 @@ export struct Home {
                 this.showModalPage = true
               }
             } else if (index == 1) {
+              if (this.uiConfig.currentViewContent == 'net') {
+                promptAction.showToast({ message: $r('app.string.network_page_tips') })
+              }
               // 网络信息
               this.uiConfig.currentViewContent = 'net'
               console.log(`MoreMenu index: ${index} 当前显示内容：${this.uiConfig.currentViewContent}`)
