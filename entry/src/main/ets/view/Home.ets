@@ -73,7 +73,7 @@ export struct Home {
               if (this.uiConfig.currentViewContent == 'net') {
                 this.isNewNet = true
                 this.showModalPage = true
-              } else if (this.uiConfig.currentViewContent == 'moon') {
+              } else if (this.uiConfig.currentViewContent == 'moon' && this.currentBp !== 'sm' && this.currentBp !== 'xs') {
                 this.isNewMoon = true
                 this.showModalPage = true
               } else {
