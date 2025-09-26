@@ -7,11 +7,11 @@
         "material": {
           "certpath": "C:\\Users\\Administrator\\.ohos\\config\\default_ZeroTierBox_moBwXD0AYR_1HelMpcQqjWyu0u90jzk2PhCm9XQCHZs=.cer",
           "keyAlias": "debugKey",
-          "keyPassword": "0000001B7E17A45154C051C1901CAB8BD8D33F86A06F2D112CCE9021AA06B6D5E974D0BD7765EC3CFCC57C",
+          "keyPassword": "0000001A460C9A46AB0A5A8D5220433A07F19F51FDE40CEFF11EF2A324C3A0D8B94278678FB2715C0471",
           "profile": "C:\\Users\\Administrator\\.ohos\\config\\default_ZeroTierBox_moBwXD0AYR_1HelMpcQqjWyu0u90jzk2PhCm9XQCHZs=.p7b",
           "signAlg": "SHA256withECDSA",
           "storeFile": "C:\\Users\\Administrator\\.ohos\\config\\default_ZeroTierBox_moBwXD0AYR_1HelMpcQqjWyu0u90jzk2PhCm9XQCHZs=.p12",
-          "storePassword": "0000001B780F0EB57A43209DB6A8AA5A83D289B14101A6E97C0D50347EF5F85CE7570F555A74240B2567E2"
+          "storePassword": "0000001A281BFE149B6C4D2AB0DBA7884B40876ABFE184397C48718A547D961B9CFB8B08BF4ECFC8FFC6"
         }
       }
     ],
@@ -19,19 +19,20 @@
       {
         "name": "default",
         "signingConfig": "default",
-        "compatibleSdkVersion": "5.0.4(16)",
+        "compatibleSdkVersion": "5.0.5(17)",
         "runtimeOS": "HarmonyOS",
         "buildOption": {
           "strictMode": {
             "caseSensitiveCheck": true,
             "useNormalizedOHMUrl": true
           }
-        }
+        },
+        "targetSdkVersion": "6.0.0(20)"
       }
     ],
     "buildModeSet": [
       {
-        "name": "debug",
+        "name": "debug"
       },
       {
         "name": "release"

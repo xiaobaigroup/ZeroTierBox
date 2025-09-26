@@ -3,7 +3,7 @@ import { Context } from '@kit.AbilityKit';
 import fs from '@ohos.file.fs';
 import { Constants } from '../common/Constans';
 import { fileIo } from '@kit.CoreFileKit';
-import File from '@system.file';
+
 
 export class MoonOrbit{
   static MOON_FILE_PATH = "moons.d/%016x.moon";

@@ -1,5 +1,5 @@
+import { Xb_BackgroundLocateService } from "xb_components"
 import { Network, nullNetwork } from "../common/entities/Network"
-import BackgroundLocateService from "../common/utils/BackgroundLocateService"
 import { getColorForLatency } from "../common/utils/GetLatencyColor"
 import { IpAddress } from "../sdk/VirtualNetworkDNS"
 import ZeroTierViewModel from "../service/ZeroTierViewModel"
@@ -91,21 +91,21 @@ export struct ProxyCard {
               if (!this.startNetwork)
                 return;
               this.vpnStarting = true
-              setTimeout(()=>{
+              setTimeout(() => {
                 this.vpnStarting = false
               }, 10000)
+              this.vpnStarted = !this.vpnStarted
               if (this.vpnStarted) {
                 await ZeroTierViewModel.stopNetwork(this.startNetwork)
                 this.vpnStarting = false
-                BackgroundLocateService.start(getContext(this))
+                Xb_BackgroundLocateService.stop(this.getUIContext().getHostContext()!)
               } else {
                 ZeroTierViewModel.startNetwork(this.startNetwork,()=>{
                   this.vpnStarting = false
                   this.startNetwork = this.startNetwork
                 })
-                BackgroundLocateService.stop(getContext(this))
+                Xb_BackgroundLocateService.start(this.getUIContext().getHostContext()!)
               }
-              this.vpnStarted = !this.vpnStarted
             })
         }
 
