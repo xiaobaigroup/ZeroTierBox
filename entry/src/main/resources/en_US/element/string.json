@@ -779,6 +779,10 @@
     {
       "name": "network_page_tips",
       "value": "Already on the network information page"
+    },
+    {
+      "name": "permission_reason_LOCATION",
+      "value": "Long term task simulation positioning"
     }
   ]
 }

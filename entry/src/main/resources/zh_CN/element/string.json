@@ -779,6 +779,10 @@
     {
       "name": "network_page_tips",
       "value": "已处于网络信息页"
+    },
+    {
+      "name": "permission_reason_LOCATION",
+      "value": "长时任务模拟定位"
     }
   ]
 }

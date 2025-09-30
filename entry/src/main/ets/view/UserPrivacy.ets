@@ -32,9 +32,10 @@ export struct UserAgreementPage {
 export struct UserAgreement {
 
   @Consume currentBp: string
+  @Prop PageInfo: NavPathStack
   @Consume showModalPage: boolean
   @Consume isShowWelcome: boolean
-  @Prop PageInfo: NavPathStack
+  @Consume isEnableIndexForegroundBlur: boolean
   @Consume('PriUserPageStack') PageInfos: NavPathStack
   @StorageLink('uiConfig') uiConfig: UIConfig = new UIConfig()
 
@@ -52,8 +53,10 @@ export struct UserAgreement {
       currentLanguage: this.uiConfig.currentLanguage,
       docSrc: $rawfile('html/user_agreement.html'),
       onLeftCheck: !this.uiConfig.isFirstStart ? () => {
-        if (this.currentBp != 'sm' && this.currentBp != 'xs') {
+        const excludedSizes = ['sm', 'xs']
+        if (!excludedSizes.includes(this.currentBp)) {
           this.showModalPage = false
+          this.isEnableIndexForegroundBlur = false
         }
         if (this.onLeftClick) {
           this.onLeftClick()
