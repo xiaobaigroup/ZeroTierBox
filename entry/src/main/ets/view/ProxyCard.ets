@@ -95,7 +95,8 @@ export struct ProxyCard {
                 this.vpnStarting = false
               }, 10000)
               this.vpnStarted = !this.vpnStarted
-              if (this.vpnStarted) {
+              // 注意vpnStarted已被取反所以要反着判断
+              if (!this.vpnStarted) {
                 await ZeroTierViewModel.stopNetwork(this.startNetwork)
                 this.vpnStarting = false
                 Xb_BackgroundLocateService.stop(this.getUIContext().getHostContext()!)
