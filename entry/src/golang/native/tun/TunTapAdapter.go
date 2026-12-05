@@ -151,10 +151,10 @@ func (t *TunTapAdapter) OnVirtualNetworkFrame(networkId, srcMac, destMac, etherT
 		dest := utils.GetDestIP(frameData)
 
 		if frameData[9] == 1 {
-			// ohos 无法通过tunfd转发 手动转发
 			log.Println(TunTapAdapterTag, "Wirte ICMP packet. ", src, dest)
-			utils.ModifyIpPacket(frameData, dest, src)
-			t.handleIPv4Packet(frameData)
+			if _, err := t.device.Write(frameData); err != nil {
+				log.Println(TunTapAdapterTag, "Write ICMP packet to tun failed. ", err.Error())
+			}
 		} else {
 			log.Println(TunTapAdapterTag, "Wirte Ipv4 packet. ", src, dest)
 
